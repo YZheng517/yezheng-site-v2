@@ -156,9 +156,9 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
-# Obsidian (local notes and window layout stay private)
+# Obsidian (local notes and settings stay on this computer)
 notes/
-.obsidian/workspace*
+.obsidian/
 
 # Private docs (never pushed)
 private/
