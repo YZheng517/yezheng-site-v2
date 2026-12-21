@@ -162,3 +162,7 @@ notes/
 
 # Private docs (never pushed)
 private/
+
+# Build output
+dist/
+.astro/

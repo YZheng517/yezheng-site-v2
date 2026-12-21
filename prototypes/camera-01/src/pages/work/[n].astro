@@ -1,0 +1,38 @@
+---
+import '../../styles/global.css';
+import Grain from '../../components/Grain.astro';
+export function getStaticPaths() {
+  return ['01', '02', '03', '04'].map((n) => ({ params: { n } }));
+}
+const { n } = Astro.params;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Case study {n} · camera prototype</title>
+  <meta name="claude:search" content="Placeholder case study page for a portfolio prototype. Shows how opening a project card continues into its own page." />
+  <meta name="robots" content="noindex" />
+</head>
+<body>
+  <Grain />
+  <header class="nav"><a href="../../">← Back</a><span>Case study {n} · sample</span></header>
+  <main class="case">
+    <div class="hero" style={`view-transition-name: card-${n}`}></div>
+    <div class="body">
+      <p class="n">{n}</p>
+      <h1>Case study page</h1>
+      <p>Placeholder. Opening a card continues the camera move into this page (a view transition) instead of a hard page load. Real case studies follow the structure: surface story → take it apart → the signal → build.</p>
+      <p><a href="../../">Back to the camera</a></p>
+    </div>
+  </main>
+  <style>
+    .case { padding: 0 0 80px; }
+    .hero { height: 58vh; background: var(--cobalt); }
+    .body { max-width: 640px; padding: 40px clamp(20px, 4.5vw, 64px); display: grid; gap: 18px; }
+    .n { font-size: 11px; letter-spacing: .14em; opacity: .6; }
+    h1 { font: 400 clamp(36px, 5vw, 60px)/1 var(--serif); }
+    p { font-size: 14px; line-height: 1.7; }
+  </style>
+</body>
+</html>

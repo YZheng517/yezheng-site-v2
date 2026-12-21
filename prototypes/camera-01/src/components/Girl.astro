@@ -1,0 +1,27 @@
+---
+// Placeholder cut-paper girl. Final art comes from the illustration track.
+const { pose = 'seated', x = 0, y = 0 } = Astro.props;
+---
+{pose === 'seated' ? (
+  <g>
+    <path d="M 905 560 C 880 560, 868 532, 872 506 C 876 478, 898 460, 924 460 C 952 460, 972 480, 974 508 C 976 534, 962 560, 938 562 Z" fill="var(--ink)" />
+    <path d="M 912 468 C 904 446, 914 428, 928 426 C 944 426, 952 440, 946 456 Z" fill="var(--ink)" />
+    <path d="M 908 560 L 944 560 L 946 592 L 906 592 Z" fill="var(--skin)" />
+    <path d="M 906 588 C 866 594, 836 606, 824 640 L 816 712 L 1032 712 L 1026 640 C 1014 606, 984 594, 946 588 Z" fill="var(--ink)" />
+    <rect x="836" y="690" width="176" height="96" rx="18" fill="var(--red)" />
+    <rect x="919" y="786" width="10" height="70" fill="var(--ink)" />
+    <path d="M 876 882 L 924 854 L 972 882 L 964 886 L 924 864 L 884 886 Z" fill="var(--ink)" />
+  </g>
+) : (
+  <g transform={`translate(${x} ${y})`}>
+    <circle cx="0" cy="-118" r="22" fill="var(--ink)" />
+    <path d="M -6 -146 C -2 -162, 12 -162, 12 -146 Z" fill="var(--ink)" />
+    <rect x="-7" y="-98" width="14" height="14" fill="var(--skin)" />
+    <path d="M -26 -86 L 26 -86 L 30 40 L -30 40 Z" fill="var(--ink)" />
+    <rect x="-24" y="40" width="16" height="120" fill="var(--ink)" />
+    <rect x="8" y="40" width="16" height="120" fill="var(--ink)" transform="rotate(-6 16 40)" />
+    <rect x="34" y="70" width="62" height="92" rx="6" fill="var(--red)" />
+    <rect x="60" y="40" width="6" height="32" fill="var(--ink)" />
+    <rect x="26" y="-50" width="40" height="10" fill="var(--ink)" transform="rotate(38 26 -50)" />
+  </g>
+)}

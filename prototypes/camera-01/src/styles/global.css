@@ -1,0 +1,44 @@
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/dm-mono/400.css';
+@import '@fontsource/dm-mono/500.css';
+
+:root {
+  --cobalt: #2e3f9e;
+  --red: #c44a2c;
+  --ink: #1c1d22;
+  --paper: #e4dfd4;
+  --grey: #b9b4aa;
+  --skin: #e8c9b0;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono: 'DM Mono', ui-monospace, monospace;
+}
+
+@view-transition { navigation: auto; }
+
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--paper); color: var(--ink); }
+body { font-family: var(--mono); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+
+.grain {
+  position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  mix-blend-mode: multiply; opacity: .28;
+}
+
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px clamp(20px, 4.5vw, 64px);
+  font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  transition: background-color .3s;
+}
+.nav.on-blue { background: var(--paper); }
+.nav a { text-decoration: none; }
+.nav .links { display: flex; gap: clamp(14px, 2.5vw, 36px); }
+.nav .cta { color: var(--red); }
+
+.proto-tag {
+  position: fixed; bottom: 14px; right: 16px; z-index: 45;
+  font: 400 10px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  background: var(--ink); color: var(--paper); padding: 6px 9px;
+}
