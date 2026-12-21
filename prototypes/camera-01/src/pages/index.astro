@@ -143,7 +143,7 @@ const work = [
         <!-- Scene 1 · the desk -->
         <div class="scene scene-desk" id="desk">
           <div class="far" id="far">
-            <svg class="room" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+            <svg class="room" viewBox="540 100 900 800" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
               <rect width="1440" height="900" fill="var(--paper)" />
               <g id="windowGroup">
                 <rect id="windowRect" x="700" y="150" width="520" height="400" fill="var(--cobalt)" />
@@ -156,7 +156,7 @@ const work = [
             </svg>
           </div>
           <div class="near" id="near">
-            <svg class="room" viewBox="0 0 1440 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+            <svg class="room" viewBox="540 100 900 800" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
               <rect x="560" y="636" width="800" height="12" fill="var(--ink)" />
               <rect x="596" y="648" width="10" height="260" fill="var(--ink)" />
               <rect x="1314" y="648" width="10" height="260" fill="var(--ink)" />
@@ -186,7 +186,7 @@ const work = [
     .scene { position: absolute; inset: 0; }
 
     /* desk */
-    .far, .near { position: absolute; inset: 0; will-change: transform; }
+    .far, .near { position: absolute; top: 12vh; bottom: 0; left: 40%; right: 0; will-change: transform; }
     .room { width: 100%; height: 100%; display: block; }
     .copy { position: absolute; left: clamp(20px, 4.5vw, 64px); top: 26vh; width: min(560px, 40vw); z-index: 3; }
     .typed { font-size: 15px; letter-spacing: .04em; margin-bottom: 22px; min-height: 1.2em; }
@@ -242,7 +242,7 @@ const work = [
       .proof { font-size: 11px; margin-top: 14px; }
       .btns { margin-top: 18px; font-size: 11px; }
       .btns a { padding: 12px 14px; }
-      .far, .near { top: 46%; }
+      .far, .near { top: 44%; left: 0; }
       .room { height: 100%; }
       .scroll-hint { display: none; }
       .scene-route { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding-top: 80px; align-items: start; }
