@@ -14,14 +14,24 @@ const { pose = 'seated', x = 0, y = 0 } = Astro.props;
   </g>
 ) : (
   <g transform={`translate(${x} ${y})`}>
-    <circle cx="0" cy="-118" r="22" fill="var(--ink)" />
-    <path d="M -6 -146 C -2 -162, 12 -162, 12 -146 Z" fill="var(--ink)" />
-    <rect x="-7" y="-98" width="14" height="14" fill="var(--skin)" />
-    <path d="M -26 -86 L 26 -86 L 30 40 L -30 40 Z" fill="var(--ink)" />
-    <rect x="-24" y="40" width="16" height="120" fill="var(--ink)" />
-    <rect x="8" y="40" width="16" height="120" fill="var(--ink)" transform="rotate(-6 16 40)" />
-    <rect x="34" y="70" width="62" height="92" rx="6" fill="var(--red)" />
-    <rect x="60" y="40" width="6" height="32" fill="var(--ink)" />
-    <rect x="26" y="-50" width="40" height="10" fill="var(--ink)" transform="rotate(38 26 -50)" />
+    <!-- side view, facing right, looking up; feet at y = 0 -->
+    <rect x="-17" y="-104" width="14" height="98" fill="var(--ink)" />
+    <rect x="1" y="-104" width="14" height="98" fill="var(--ink)" transform="rotate(-7 8 -104)" />
+    <rect x="-21" y="-9" width="24" height="9" rx="4" fill="var(--ink)" />
+    <rect x="8" y="-10" width="26" height="9" rx="4" fill="var(--ink)" />
+    <path d="M -28 -204 Q -4 -214 26 -202 L 34 -96 L -38 -96 Z" fill="var(--ink)" />
+    <rect x="-6" y="-222" width="13" height="22" fill="var(--skin)" />
+    <ellipse cx="3" cy="-246" rx="24" ry="26" fill="var(--ink)" transform="rotate(-18 3 -246)" />
+    <path d="M 17 -262 Q 31 -252 26 -232 L 13 -230 Z" fill="var(--skin)" />
+    <circle cx="-19" cy="-262" r="12" fill="var(--ink)" />
+    <path d="M 14 -192 L 58 -128" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" />
+    <rect x="55" y="-132" width="6" height="50" fill="var(--ink)" />
+    <rect x="83" y="-132" width="6" height="50" fill="var(--ink)" />
+    <rect x="52" y="-137" width="40" height="8" rx="4" fill="var(--ink)" />
+    <rect x="45" y="-86" width="54" height="76" rx="8" fill="var(--red)" />
+    <rect x="58" y="-80" width="4" height="64" fill="#a83d24" />
+    <rect x="82" y="-80" width="4" height="64" fill="#a83d24" />
+    <circle cx="54" cy="-5" r="6" fill="var(--ink)" />
+    <circle cx="90" cy="-5" r="6" fill="var(--ink)" />
   </g>
 )}
