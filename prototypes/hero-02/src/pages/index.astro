@@ -2,12 +2,11 @@
 import '@fontsource-variable/anybody/standard.css';
 import { globeData, stops } from '../lib/globe-data.mjs';
 const base = import.meta.env.BASE_URL;
-// Draft card copy: high level only, no figures until they are cleared.
+// Card copy follows the resume source (AI-Enabled Growth version); headline results only, no internal detail.
 const work = [
-  { n: '01', t: 'BMO InnoV8 Hackathon 2026', d: '2nd place. Bank data turned into first-time investor guidance.', c: 'cobalt' },
-  { n: '02', t: 'A Google Ads agent', d: 'My own AI agent wired to a Google Ads MCP server.', c: 'orange' },
-  { n: '03', t: 'CPG campaigns at Sina Weibo', d: 'Brand campaigns for McDonald\'s and Pepsi, shipped on time.', c: 'red' },
-  { n: '04', t: 'This website', d: 'Designed, built and instrumented end to end.', c: 'navy' },
+  { n: '01', meta: 'BMO · 2026', t: 'Campaign-review agent', d: 'An LLM agent that reviews campaigns for a five-person team. Review time went from about 30 minutes to 5–10.', c: 'cobalt' },
+  { n: '02', meta: 'Freelance · 2026', t: 'Google Ads agent on my own MCP server', d: 'Health checks, search terms, keyword and asset performance and change history in one workflow. A full account review in about 20 minutes.', c: 'orange' },
+  { n: '03', meta: 'BMO InnoV8 Hackathon · 2026', t: '2nd place: first-time investor guide', d: 'A concept that turns bank data into educational investment recommendations, lowering the barrier for first-time investors.', c: 'red' },
 ];
 // Scene geometry is measured on the 1536 × 864 illustration and written in % of that frame.
 // Right-hand window mullion, drawn again above the plane so the plane flies behind it.
@@ -84,13 +83,12 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
             {work.map((w) => (
               <article class={`card c-${w.c}`}>
                 <span class="card-band"></span>
-                <span class="card-n">{w.n}</span>
+                <span class="card-n">{w.n} · {w.meta}</span>
                 <h3>{w.t}</h3>
                 <p>{w.d}</p>
               </article>
             ))}
           </div>
-          <p class="draft">Card text is a first draft.</p>
         </section>
 
         <div class="grain" aria-hidden="true"></div>
@@ -170,7 +168,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     .work { position: absolute; inset: 0; z-index: 8; background: var(--navy); padding: 72px 0 48px; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; }
     .work h2 { margin: 0 0 clamp(20px, 4vh, 40px); padding: 0 clamp(20px, 5vw, 72px); font-size: clamp(30px, 3.6vw, 52px); font-weight: 820; font-stretch: 125%; letter-spacing: -0.02em; filter: url(#print); }
     .track { display: flex; gap: clamp(16px, 2vw, 28px); padding: 0 clamp(20px, 5vw, 72px); width: max-content; will-change: transform; }
-    .card { width: clamp(250px, 26vw, 360px); background: var(--cream); color: var(--navy); padding: 0 0 22px; display: grid; gap: 10px; box-shadow: 4px 5px 0 rgba(0,0,0,.28); }
+    .card { width: clamp(260px, 28.5vw, 440px); background: var(--cream); color: var(--navy); padding: 0 0 22px; display: grid; gap: 10px; box-shadow: 4px 5px 0 rgba(0,0,0,.28); }
     .card-band { height: clamp(120px, 30vh, 300px); background: var(--cobalt); }
     .c-orange .card-band { background: var(--orange); } .c-red .card-band { background: var(--red); } .c-navy .card-band { background: #0b0f33; }
     .card-n, .card h3, .card p { margin: 0; padding: 0 20px; }
