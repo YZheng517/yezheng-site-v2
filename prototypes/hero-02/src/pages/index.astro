@@ -35,17 +35,8 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
           <div class="layer bg" id="bg">
             <img src={`${base}assets/hero-b.webp`} srcset={`${base}assets/hero-b-1280.webp 1280w, ${base}assets/hero-b.webp 2560w`} sizes="max(100vw, 178svh)" width="2560" height="1440" fetchpriority="high" alt="Ye sits at her desk at night, her face lit by a lamp, looking past the window towards the Toronto skyline and the CN Tower." />
           </div>
-          <div class="rest" id="rest" style="left:93.5%; top:12%"></div>
-          <div class="far" id="far" style="left:62%; top:13%"></div>
-          <svg class="trail" id="trail" aria-hidden="true"><path id="trailPath" d="" /></svg>
-          <svg class="plane" id="plane" viewBox="0 0 64 28" aria-hidden="true">
-            <path d="M2 15 C8 12 40 11 52 11 C58 11 62 13 62 15 C62 17 58 18 52 18 L22 18 L12 26 L7 26 L12 18 L6 18 L2 23 L0 23 L2 16 Z M30 11 L22 2 L27 2 L40 11 Z" fill="#EFE9DC" />
-            <circle class="nav" cx="25" cy="3.5" r="2.2" fill="#E2553A" />
-            <rect x="40" y="13" width="14" height="1.6" fill="#1b2a8f" opacity=".5" />
-          </svg>
-          <div class="layer mullion" id="mullion" style={`clip-path: polygon(${mullion})`}>
-            <img src={`${base}assets/hero-b.webp`} srcset={`${base}assets/hero-b-1280.webp 1280w, ${base}assets/hero-b.webp 2560w`} sizes="max(100vw, 178svh)" alt="" />
-          </div>
+          <div class="rest" id="rest" style="left:93%; top:10.5%"></div>
+          <div class="far" id="far" style="left:122%; top:-4%"></div>
         </div>
 
         <div class="copy" id="copy">
@@ -54,6 +45,19 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
           <p class="sub">AI agents for go-to-market teams, built on four years of experiments and performance marketing.</p>
         </div>
 
+        <div class="fly" id="fly">
+            <svg class="trail" id="trail" aria-hidden="true"><path id="trailPath" d="" /></svg>
+            <svg class="plane" id="plane" viewBox="0 0 64 28" aria-hidden="true">
+              <path d="M2 15 C8 12 40 11 52 11 C58 11 62 13 62 15 C62 17 58 18 52 18 L22 18 L12 26 L7 26 L12 18 L6 18 L2 23 L0 23 L2 16 Z M30 11 L22 2 L27 2 L40 11 Z" fill="#EFE9DC" />
+              <circle class="nav" cx="25" cy="3.5" r="2.2" fill="#E2553A" />
+              <rect x="40" y="13" width="14" height="1.6" fill="#1b2a8f" opacity=".5" />
+            </svg>
+            <div class="layer mullion" id="mullion" style={`clip-path: polygon(${mullion})`}>
+              <img src={`${base}assets/hero-b.webp`} srcset={`${base}assets/hero-b-1280.webp 1280w, ${base}assets/hero-b.webp 2560w`} sizes="max(100vw, 178svh)" alt="" />
+            </div>
+        </div>
+        <div class="rest-m" id="restM" aria-hidden="true"></div>
+        <div class="far-m" id="farM" aria-hidden="true"></div>
         <div class="grain" aria-hidden="true"></div>
         <p class="hint" id="hint">Scroll</p>
       </div>
@@ -73,13 +77,15 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     .hero { height: 420vh; position: relative; }
     .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
     /* The scene keeps the illustration's 16:9 frame and covers the viewport. */
-    .scene { position: absolute; left: 50%; top: 50%; width: max(100vw, calc(100svh * 16 / 9)); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); container-type: inline-size; }
+    .scene, .fly { position: absolute; left: 50%; top: 50%; width: max(100vw, calc(100svh * 16 / 9)); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); container-type: inline-size; }
+    .fly { z-index: 6; pointer-events: none; }
     .layer { position: absolute; inset: 0; will-change: transform; }
     .layer img { width: 100%; height: 100%; display: block; }
-    .rest, .far { position: absolute; width: 1px; height: 1px; }
+    .rest, .far, .rest-m, .far-m { position: absolute; width: 1px; height: 1px; }
+    .rest-m { left: 84vw; top: 12.5svh; } .far-m { left: 130vw; top: 2svh; }
     .trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-    .trail path { fill: none; stroke: var(--cream); stroke-width: 0.28cqw; stroke-linecap: round; stroke-dasharray: 0.01 1.2cqw; opacity: .75; filter: url(#print); }
-    .plane { position: absolute; left: 0; top: 0; width: 3.2cqw; height: auto; overflow: visible; transform-origin: 50% 50%; filter: url(#print) drop-shadow(0 0 0.6cqw rgba(240,167,111,.35)); opacity: 0; }
+    .trail path { fill: none; stroke: var(--cream); stroke-width: max(3px, 0.3cqw); stroke-linecap: round; stroke-dasharray: 0.01 max(10px, 1cqw); opacity: .8; filter: url(#print); }
+    .plane { position: absolute; left: 0; top: 0; width: max(46px, 3.8cqw); height: auto; overflow: visible; transform-origin: 50% 50%; filter: url(#print) drop-shadow(0 0 0.6cqw rgba(240,167,111,.35)); opacity: 0; }
     .plane .nav { animation: blink 1.6s steps(1) infinite; }
     @keyframes blink { 50% { opacity: .2; } }
 
@@ -100,7 +106,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     }
     /* Portrait: copy stacks above the art, the scene shifts to keep Ye and the lamp in view. */
     @media (max-aspect-ratio: 4/5) {
-      .scene { left: 62%; }
+      .scene, .fly { left: 62%; }
       .copy { left: 6vw; right: 6vw; top: 9svh; }
       .hi { font-size: 15px; margin-bottom: 10px; }
       h1 { font-size: 10.2vw; line-height: 1; }
@@ -131,19 +137,20 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
       return { x: (r.left + r.width / 2 - s.left) / k, y: (r.top + r.height / 2 - s.top) / k, w: r.width / k, h: r.height / k };
     }
     let P0 = { x: 0, y: 0 }, P1 = { x: 0, y: 0 }, P2 = { x: 0, y: 0 };
+    const portrait = matchMedia('(max-aspect-ratio: 4/5)');
     function measure() {
       const p = local(period);
       P0 = { x: p.x, y: p.y + p.h * 0.28 };
-      P1 = local($('rest'));
-      P2 = local($('far'));
+      P1 = local($(portrait.matches ? 'restM' : 'rest'));
+      P2 = local($(portrait.matches ? 'farM' : 'far'));
     }
     // Quadratic curves: take-off (P0 → P1) and climb into the distance (P1 → P2).
     const q = (a: any, c: any, b: any, t: number) => ({
       x: (1 - t) ** 2 * a.x + 2 * (1 - t) * t * c.x + t * t * b.x,
       y: (1 - t) ** 2 * a.y + 2 * (1 - t) * t * c.y + t * t * b.y,
     });
-    const ctrlA = () => ({ x: P0.x + (P1.x - P0.x) * 0.6, y: P0.y + (P1.y - P0.y) * 0.1 });
-    const ctrlB = () => ({ x: P1.x + (P2.x - P1.x) * 0.55, y: P1.y + 4 });
+    const ctrlA = () => ({ x: P0.x + (P1.x - P0.x) * 0.55, y: P0.y + (P1.y - P0.y) * 0.05 });
+    const ctrlB = () => ({ x: P1.x + (P2.x - P1.x) * 0.5, y: P1.y });
     function pointAt(u: number) { // u: 0..1 take-off, 1..2 climb
       return u <= 1 ? q(P0, ctrlA(), P1, u) : q(P1, ctrlB(), P2, u - 1);
     }
@@ -155,15 +162,18 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
       const a = pointAt(Math.max(0, end - 0.02)), b = pointAt(end + 0.001);
       const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
       const pw = plane.getBoundingClientRect().width / (scene.getBoundingClientRect().width / scene.offsetWidth) || 40;
-      gsap.set(plane, { x: b.x - pw / 2, y: b.y - pw * 0.22, rotation: ang, scale: state.scale, opacity: end > 0.01 ? 1 : 0 });
-      period.style.opacity = end > 0.04 ? '0' : '1';
+      const grow = Math.min(1, end / 0.18);
+      gsap.set(plane, { x: b.x - pw / 2, y: b.y - pw * 0.22, rotation: ang * 0.55, scale: state.scale * (0.35 + 0.65 * grow), opacity: Math.min(1, end / 0.08) });
+      period.style.opacity = String(Math.max(0, 1 - end / 0.06));
     }
     measure(); drawTrail();
+    document.fonts.ready.then(() => { measure(); drawTrail(); });
     addEventListener('resize', () => { measure(); drawTrail(); });
+    portrait.addEventListener('change', () => { measure(); drawTrail(); });
 
     // Opening: the period takes off (≤ 2.2s, skippable).
-    const intro = gsap.timeline({ delay: 0.6, onUpdate: drawTrail })
-      .to(state, { u: 1, duration: 1.6, ease: 'power2.inOut' });
+    const intro = gsap.timeline({ delay: 0.5, onStart: measure, onUpdate: drawTrail })
+      .to(state, { u: 1, duration: 1.9, ease: 'sine.inOut' });
     const skip = () => { if (intro.progress() < 1) intro.progress(1); };
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(e => addEventListener(e, skip, { once: true, passive: true }));
 
@@ -178,11 +188,13 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
       tl.to({}, { duration: 0.12 })
         .to('#copy', { autoAlpha: 0, y: -40, duration: 0.18 }, 0.12)
         .to('#hint', { autoAlpha: 0, duration: 0.05 }, 0.02)
-        .to('#bg, #mullion', { scale: 1.9, transformOrigin: '70% 32%', duration: 0.7, ease: 'power1.in' }, 0.12)
-        .to(state, { u: 2, scale: 0.55, duration: 0.7, onUpdate: drawTrail }, 0.15)
+        .to('#bg, #mullion', { scale: 1.6, transformOrigin: '70% 32%', duration: 0.7, ease: 'power1.inOut' }, 0.12)
+        .to(state, { u: 2, scale: 0.85, duration: 0.6, ease: 'power1.in', onUpdate: drawTrail }, 0.15)
         .to('#trail', { autoAlpha: 1, duration: 0.01 }, 0.15);
     }
-    if (intro.progress() < 1) intro.eventCallback('onComplete', camera); else camera();
+    const bob = gsap.to(plane, { yPercent: -18, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1, paused: true });
+    function afterIntro() { if (!reduce.matches) bob.play(); camera(); }
+    if (intro.progress() < 1) intro.eventCallback('onComplete', afterIntro); else afterIntro();
     reduce.addEventListener('change', camera);
   </script>
 </body>
