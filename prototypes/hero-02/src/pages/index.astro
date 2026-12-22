@@ -1,6 +1,14 @@
 ---
 import '@fontsource-variable/anybody/standard.css';
+import { globeData, stops } from '../lib/globe-data.mjs';
 const base = import.meta.env.BASE_URL;
+// Draft card copy: high level only, no figures until they are cleared.
+const work = [
+  { n: '01', t: 'BMO InnoV8 Hackathon 2026', d: '2nd place. Bank data turned into first-time investor guidance.', c: 'cobalt' },
+  { n: '02', t: 'A Google Ads agent', d: 'My own AI agent wired to a Google Ads MCP server.', c: 'orange' },
+  { n: '03', t: 'CPG campaigns at Sina Weibo', d: 'Brand campaigns for McDonald\'s and Pepsi, shipped on time.', c: 'red' },
+  { n: '04', t: 'This website', d: 'Designed, built and instrumented end to end.', c: 'navy' },
+];
 // Scene geometry is measured on the 1536 × 864 illustration and written in % of that frame.
 // Right-hand window mullion, drawn again above the plane so the plane flies behind it.
 const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
@@ -13,6 +21,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
   <title>Hero prototype 02 · Launch sooner. Land better.</title>
   <meta name="description" content="Ye Zheng builds AI agents for go-to-market teams. Prototype of the home page opening scene." />
   <meta name="robots" content="noindex" />
+  <meta name="claude:search" content="Scroll-driven prototype of a portfolio home page in a screen-print style. A woman works at a desk by a night window over the Toronto skyline; the period of the headline takes off as a paper plane, the camera pushes into the sky, a dot-matrix globe traces a route from Changzhou to Toronto, and the scroll ends on a row of project cards." />
   <meta name="theme-color" content="#1b2a8f" />
 </head>
 <body>
@@ -26,7 +35,8 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     </filter>
   </svg>
 
-  <a class="skip" href="#after">Skip the intro</a>
+  <a class="skip" href="#work">Skip to the work</a>
+  <header class="nav"><span class="me">Ye Zheng</span><nav><a href="#work" data-jump="work">Work</a></nav></header>
 
   <div id="scroller">
   <main>
@@ -59,12 +69,33 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
         </div>
         <div class="rest-m" id="restM" aria-hidden="true"></div>
         <div class="far-m" id="farM" aria-hidden="true"></div>
+        <div class="route" id="route">
+          <canvas id="globe" aria-hidden="true"></canvas>
+          <script type="application/json" id="globeData" set:html={JSON.stringify(globeData)} />
+          <h2 class="route-title">The route so far</h2>
+          <ol class="stops" id="stops">
+            {stops.map((st, i) => <li data-i={i}><span class="stop-name">{st.name}</span><span class="stop-note">{st.note}</span></li>)}
+          </ol>
+        </div>
+
+        <section class="work" id="work" aria-labelledby="work-title">
+          <h2 id="work-title">Selected work</h2>
+          <div class="track" id="track">
+            {work.map((w) => (
+              <article class={`card c-${w.c}`}>
+                <span class="card-band"></span>
+                <span class="card-n">{w.n}</span>
+                <h3>{w.t}</h3>
+                <p>{w.d}</p>
+              </article>
+            ))}
+          </div>
+          <p class="draft">Card text is a first draft.</p>
+        </section>
+
         <div class="grain" aria-hidden="true"></div>
         <p class="hint" id="hint">Scroll</p>
       </div>
-    </section>
-    <section id="after" class="after">
-      <p>Next beat: the plane leaves the window and the trail becomes the route over the globe.</p>
     </section>
   </main>
   </div>
@@ -79,7 +110,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     body { font-family: 'Anybody Variable', 'Helvetica Neue', Arial, sans-serif; }
     .skip { position: fixed; left: 12px; top: -60px; z-index: 50; background: var(--cream); color: var(--navy); padding: 8px 12px; }
     .skip:focus { top: 12px; }
-    .hero { height: calc(420 * var(--vh)); position: relative; }
+    .hero { height: calc(1000 * var(--vh)); position: relative; }
     .stage { position: sticky; top: 0; height: calc(100 * var(--vh)); overflow: hidden; }
     /* The scene keeps the illustration's 16:9 frame and covers the viewport. */
     .scene, .fly { position: absolute; left: 50%; top: 50%; width: max(calc(100 * var(--vw)), calc(100 * var(--vh) * 16 / 9)); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); container-type: inline-size; }
@@ -122,12 +153,38 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     .grain { position: absolute; inset: -50%; z-index: 8; pointer-events: none; opacity: .22; mix-blend-mode: multiply;
       background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
     .hint { position: absolute; z-index: 9; left: 50%; bottom: 22px; transform: translateX(-50%); margin: 0; font-size: 13px; letter-spacing: .02em; opacity: .7; }
-    .after { min-height: calc(100 * var(--vh)); display: grid; place-items: center; padding: calc(10 * var(--vw)); background: var(--cobalt); font-size: 18px; text-align: center; }
+    .nav { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 16px clamp(16px, 3vw, 40px); font-size: 15px; pointer-events: none; }
+    .nav a, .nav span { pointer-events: auto; color: var(--cream); text-decoration: none; font-weight: 600; }
+    .nav a:hover { color: var(--orange); }
+    .nav a:focus-visible, .skip:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+
+    .route { position: absolute; inset: 0; z-index: 7; background: var(--cobalt); opacity: 0; visibility: hidden; }
+    #globe { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .route-title { position: absolute; left: clamp(20px, 5vw, 72px); top: clamp(64px, 12vh, 120px); margin: 0; font-size: clamp(26px, 3.2vw, 46px); font-weight: 820; font-stretch: 125%; letter-spacing: -0.02em; line-height: 1.05; filter: url(#print); }
+    .stops { list-style: none; margin: 0; padding: 0; position: absolute; left: clamp(20px, 5vw, 72px); bottom: clamp(56px, 10vh, 110px); width: min(420px, 86vw); }
+    .stops li { position: absolute; bottom: 0; left: 0; display: grid; gap: 6px; opacity: 0; transform: translateY(12px); transition: opacity .35s, transform .35s; }
+    .stops li.on { opacity: 1; transform: none; }
+    .stop-name { font-size: clamp(22px, 2.4vw, 32px); font-weight: 760; font-stretch: 115%; color: var(--orange); filter: url(#print); }
+    .stop-note { font-size: 16px; line-height: 1.5; color: var(--cream); }
+
+    .work { position: absolute; inset: 0; z-index: 8; background: var(--navy); padding: 72px 0 48px; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; }
+    .work h2 { margin: 0 0 clamp(20px, 4vh, 40px); padding: 0 clamp(20px, 5vw, 72px); font-size: clamp(30px, 3.6vw, 52px); font-weight: 820; font-stretch: 125%; letter-spacing: -0.02em; filter: url(#print); }
+    .track { display: flex; gap: clamp(16px, 2vw, 28px); padding: 0 clamp(20px, 5vw, 72px); width: max-content; will-change: transform; }
+    .card { width: clamp(250px, 26vw, 360px); background: var(--cream); color: var(--navy); padding: 0 0 22px; display: grid; gap: 10px; box-shadow: 4px 5px 0 rgba(0,0,0,.28); }
+    .card-band { height: clamp(120px, 30vh, 300px); background: var(--cobalt); }
+    .c-orange .card-band { background: var(--orange); } .c-red .card-band { background: var(--red); } .c-navy .card-band { background: #0b0f33; }
+    .card-n, .card h3, .card p { margin: 0; padding: 0 20px; }
+    .card-n { font-size: 14px; font-weight: 600; opacity: .7; }
+    .card h3 { font-size: 22px; line-height: 1.15; font-weight: 780; font-stretch: 112%; }
+    .card p { font-size: 16px; line-height: 1.5; }
+    .draft { position: absolute; left: clamp(20px, 5vw, 72px); bottom: 20px; margin: 0; font-size: 13px; opacity: .7; }
+    @media (max-aspect-ratio: 4/5) { .card { width: 74vw; } .card-band { height: 18vh; } }
   </style>
 
   <script>
     import { gsap } from 'gsap';
     import { ScrollTrigger } from 'gsap/ScrollTrigger';
+    import { createGlobe } from '../scripts/globe';
     gsap.registerPlugin(ScrollTrigger);
     const scroller = document.getElementById('scroller')!;
     const setUnits = () => {
@@ -190,21 +247,57 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     const skip = () => { if (intro.progress() < 1) intro.progress(1); };
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(e => addEventListener(e, skip, { once: true, passive: true }));
 
+    const globe = createGlobe($('globe') as HTMLCanvasElement, JSON.parse($('globeData').textContent!));
+    const stopEls = [...document.querySelectorAll<HTMLElement>('#stops li')];
+    function drawGlobe() {
+      globe.draw();
+      const r = globe.state.route;
+      stopEls.forEach((li, i) => li.classList.toggle('on', r > i - 0.45 && r <= i + 0.55));
+    }
+
+    let tl: gsap.core.Timeline | null = null;
     function camera() {
       ScrollTrigger.getAll().forEach(t => t.kill());
-      if (reduce.matches) { intro.progress(1); return; }
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: 0.8 },
+      tl?.kill();
+      const R = reduce.matches; // reduced motion: cross-fades only, no camera moves
+      if (R) intro.progress(1);
+      tl = gsap.timeline({
+        scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: R ? true : 0.8,
+          snap: R ? { snapTo: 'labels', duration: 0.01 } : undefined },
         defaults: { ease: 'none' },
       });
-      // Hold, then push towards the window sky. Foreground passes the camera faster than the room.
-      tl.to({}, { duration: 0.12 })
-        .to('#copy', { autoAlpha: 0, y: -40, duration: 0.18 }, 0.12)
-        .to('#hint', { autoAlpha: 0, duration: 0.05 }, 0.02)
-        .to('#bg, #mullion', { scale: 1.6, transformOrigin: '70% 32%', duration: 0.7, ease: 'power1.inOut' }, 0.12)
-        .to(state, { u: 2, scale: 0.85, duration: 0.6, ease: 'power1.in', onUpdate: drawTrail }, 0.15)
-        .to('#trail', { autoAlpha: 1, duration: 0.01 }, 0.15);
+      // Beat 1 · hold on the hero, then push towards the window sky while the plane leaves
+      tl.addLabel('hero', 0)
+        .to('#hint', { autoAlpha: 0, duration: 0.2 }, 0.1)
+        .to('#copy', { autoAlpha: 0, y: R ? 0 : -40, duration: 0.7 }, 1)
+        .to('#bg, #mullion', { scale: R ? 1 : 2.6, transformOrigin: '70% 30%', duration: 2.2, ease: 'power1.in' }, 1)
+        .to(state, { u: 2, scale: 0.85, duration: 1.6, ease: 'power1.in', onUpdate: drawTrail }, 1.1)
+      // Beat 2 · through the sky: the room gives way to the globe, which pulls back into view
+        .to('#route', { autoAlpha: 1, duration: 0.6 }, 2.7)
+        .fromTo(globe.state, { zoom: R ? 1.1 : 4, route: 0 }, { zoom: 1.1, duration: 1.3, ease: 'power2.out', onUpdate: drawGlobe }, 2.7)
+        .to('#scene, #fly', { autoAlpha: 0, duration: 0.4 }, 3.1)
+        .addLabel('route', 4)
+      // Beat 3 · the route lights up, Changzhou to Toronto
+        .to(globe.state, { route: 4, duration: 3, ease: 'sine.inOut', onUpdate: drawGlobe }, 4)
+      // Beat 4 · push into Toronto
+        .to(globe.state, { zoom: R ? 1.1 : 7, duration: 1, ease: 'power2.in', onUpdate: drawGlobe }, 7.1)
+        .to('.route-title, #stops', { autoAlpha: 0, duration: 0.3 }, 7.1)
+        .to('#route', { autoAlpha: 0, duration: 0.25 }, 7.7)
+        .fromTo('#work', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 7.95)
+        .from('#track', { y: R ? 0 : 40, duration: 0.5, ease: 'power2.out' }, 7.95)
+        .addLabel('work', 8.4)
+      // Beat 5 · track sideways through the work
+        .to('#track', { x: () => -Math.max(0, ($('track').scrollWidth) - scroller.clientWidth), duration: 1.6 }, 8.4)
+        .to({}, { duration: 0.2 });
+      drawGlobe();
     }
+    function jumpTo(label: string) {
+      const st = tl?.scrollTrigger; if (!st) return;
+      if (intro.progress() < 1) intro.progress(1);
+      scroller.scrollTo({ top: st.labelToScroll(label), behavior: reduce.matches ? 'auto' : 'smooth' });
+    }
+    document.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); jumpTo(a.dataset.jump!); }));
+    document.querySelector('.skip')?.addEventListener('click', e => { e.preventDefault(); jumpTo('work'); });
     const bob = gsap.to(plane, { yPercent: -18, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1, paused: true });
     function afterIntro() { if (!reduce.matches) bob.play(); camera(); }
     if (intro.progress() < 1) intro.eventCallback('onComplete', afterIntro); else afterIntro();
