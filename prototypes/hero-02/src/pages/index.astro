@@ -4,7 +4,7 @@ import { globeData, stops } from '../lib/globe-data.mjs';
 const base = import.meta.env.BASE_URL;
 // Card copy follows the resume source (AI-Enabled Growth version); headline results only, no internal detail.
 const work = [
-  { n: '01', meta: 'BMO · 2026', t: 'Campaign-review agent', d: 'An LLM agent that reviews campaigns for a five-person team. Review time went from about 30 minutes to 5–10.', c: 'cobalt' },
+  { n: '01', href: 'work/review-agent/', meta: 'BMO · 2026', t: 'Campaign-review agent', d: 'An LLM agent that reviews campaigns for a five-person team. Review time went from about 30 minutes to 5–10.', c: 'cobalt' },
   { n: '02', meta: 'Freelance · 2026', t: 'Google Ads agent on my own MCP server', d: 'Health checks, search terms, keyword and asset performance and change history in one workflow. A full account review in about 20 minutes.', c: 'orange' },
   { n: '03', meta: 'BMO InnoV8 Hackathon · 2026', t: '2nd place: first-time investor guide', d: 'A concept that turns bank data into educational investment recommendations, lowering the barrier for first-time investors.', c: 'red' },
 ];
@@ -80,14 +80,10 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
         <section class="work" id="work" aria-labelledby="work-title">
           <h2 id="work-title">Selected work</h2>
           <div class="track" id="track">
-            {work.map((w) => (
-              <article class={`card c-${w.c}`}>
-                <span class="card-band"></span>
-                <span class="card-n">{w.n} · {w.meta}</span>
-                <h3>{w.t}</h3>
-                <p>{w.d}</p>
-              </article>
-            ))}
+            {work.map((w) => {
+              const inner = <><span class="card-band" style={w.href ? `view-transition-name: card-${w.n}` : undefined}></span><span class="card-n">{w.n} · {w.meta}</span><h3>{w.t}</h3><p>{w.d}</p>{w.href ? <span class="card-go">Read the case study →</span> : <span class="card-soon">Case study coming soon</span>}</>;
+              return w.href ? <a class={`card c-${w.c}`} href={w.href}>{inner}</a> : <article class={`card c-${w.c}`}>{inner}</article>;
+            })}
           </div>
         </section>
 
@@ -99,6 +95,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
   </div>
 
   <style is:global>
+    @view-transition { navigation: auto; }
     :root { --vh: 1vh; --vw: 1vw; }
     html, body { height: 100%; overflow: hidden; }
     #scroller { position: fixed; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
@@ -172,9 +169,13 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     .card-band { height: clamp(120px, 30vh, 300px); background: var(--cobalt); }
     .c-orange .card-band { background: var(--orange); } .c-red .card-band { background: var(--red); } .c-navy .card-band { background: #0b0f33; }
     .card-n, .card h3, .card p { margin: 0; padding: 0 20px; }
+    .card { align-content: start; }
     .card-n { font-size: 14px; font-weight: 600; opacity: .7; }
     .card h3 { font-size: 22px; line-height: 1.15; font-weight: 780; font-stretch: 112%; }
     .card p { font-size: 16px; line-height: 1.5; }
+    a.card { text-decoration: none; transition: transform .25s; } a.card:hover { transform: translateY(-4px); }
+    .card-go, .card-soon { margin: 0; padding: 0 20px; font-size: 15px; font-weight: 600; }
+    .card-go { color: var(--cobalt); } .card-soon { opacity: .55; }
     .draft { position: absolute; left: clamp(20px, 5vw, 72px); bottom: 20px; margin: 0; font-size: 13px; opacity: .7; }
     @media (max-aspect-ratio: 4/5) { .card { width: 74vw; } .card-band { height: 18vh; } }
   </style>
@@ -296,6 +297,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     }
     document.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); jumpTo(a.dataset.jump!); }));
     document.querySelector('.skip')?.addEventListener('click', e => { e.preventDefault(); jumpTo('work'); });
+    if (location.hash === '#work') requestAnimationFrame(() => { intro.progress(1); const st = tl?.scrollTrigger; if (st) scroller.scrollTop = st.labelToScroll('work') + 4; });
     const bob = gsap.to(plane, { yPercent: -18, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1, paused: true });
     function afterIntro() { if (!reduce.matches) bob.play(); camera(); }
     if (intro.progress() < 1) intro.eventCallback('onComplete', afterIntro); else afterIntro();

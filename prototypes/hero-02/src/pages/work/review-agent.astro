@@ -1,0 +1,151 @@
+---
+import '@fontsource-variable/anybody/standard.css';
+const base = import.meta.env.BASE_URL;
+const facts = [
+  ['Role', 'Designed, built and rolled out'],
+  ['Team', 'Five people at BMO'],
+  ['Year', '2026'],
+  ['Made with', 'An LLM, the team\u2019s own knowledge, test rounds'],
+];
+const steps = [
+  ['Ground it in what the team already knows', 'The agent works from the same material a reviewer checks against: the team\u2019s documentation, its business assumptions and the history of past requests.'],
+  ['Test, revise, test again', 'Prompts and outputs went through several rounds of testing and revision before anyone relied on the agent.'],
+  ['Roll out to the whole team', 'Once the output held up, it went out to all five people on the team.'],
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Campaign-review agent · Ye Zheng</title>
+  <meta name="claude:search" content="Case study page from a portfolio prototype. A dark screen-print header tears open onto a cream reading page about an AI agent that speeds up campaign reviews for a small marketing team, with the result set large and four build steps." />
+  <meta name="description" content="How Ye Zheng built an LLM agent that cut campaign reviews at BMO from about 30 minutes to 5–10 for a five-person team." />
+  <meta name="robots" content="noindex" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="en_CA" />
+  <meta property="og:title" content="Campaign-review agent · Ye Zheng" />
+  <meta name="theme-color" content="#0f1440" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="print" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d" />
+      <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="3" result="g" />
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.45" result="ga" />
+      <feComposite in="d" in2="ga" operator="in" />
+    </filter>
+    <clipPath id="torn" clipPathUnits="objectBoundingBox">
+      <path d="M0,0 H1 V0.93 L0.97,0.955 0.94,0.935 0.905,0.965 0.87,0.94 0.84,0.97 0.80,0.945 0.77,0.975 0.73,0.95 0.70,0.97 0.66,0.94 0.63,0.965 0.59,0.945 0.555,0.98 0.52,0.95 0.48,0.97 0.45,0.94 0.41,0.965 0.38,0.95 0.34,0.98 0.30,0.95 0.27,0.97 0.23,0.94 0.20,0.965 0.16,0.95 0.13,0.975 0.09,0.945 0.06,0.97 0.03,0.95 0,0.965 Z" />
+    </clipPath>
+  </svg>
+
+  <header class="nav"><a class="me" href="../../">Ye Zheng</a><nav><a href="../../#work">Work</a></nav></header>
+
+  <main>
+    <section class="top">
+      <div class="top-art" style="view-transition-name: card-01">
+        <img src={`${base}assets/hero-b-1280.webp`} srcset={`${base}assets/hero-b-1280.webp 1280w, ${base}assets/hero-b.webp 2560w`} sizes="100vw" alt="" />
+      </div>
+      <div class="top-copy">
+        <p class="kicker">Case study 01 · BMO · 2026</p>
+        <h1>A campaign-review agent for a five-person team</h1>
+        <p class="result"><span class="from">30</span><span class="arrow" aria-hidden="true">→</span><span class="to">5–10</span><span class="unit">minutes per review</span></p>
+      </div>
+    </section>
+
+    <article class="paper">
+      <dl class="facts">
+        {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+
+      <section>
+        <h2>The problem</h2>
+        <p>Every campaign goes through a review before it moves on. Done by hand, each one took about half an hour, and the whole queue sat with one five-person team.</p>
+      </section>
+
+      <section>
+        <h2>What I built</h2>
+        <p>An LLM agent that reviews campaigns the way the team does, because it is grounded in the team’s own knowledge rather than general advice.</p>
+        <ol class="steps">
+          {steps.map(([t, d], i) => <li><span class="n">{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></li>)}
+        </ol>
+      </section>
+
+      <section class="numbers">
+        <h2>What changed</h2>
+        <div class="big">
+          <div><p class="v">5–10 min</p><p class="l">per review, down from about 30</p></div>
+          <div><p class="v">~6 hours</p><p class="l">of team time saved a week at peak</p></div>
+          <div><p class="v">5 people</p><p class="l">on the team now use it</p></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Why it matters for go-to-market teams</h2>
+        <p>Review is where good campaigns wait. Taking routine checking off people’s plates frees the team for the judgement calls only they can make, and gets work out the door sooner. The same approach carries over to any team with a repeatable checklist and a backlog.</p>
+      </section>
+
+      <p class="draft">Draft copy for review.</p>
+      <nav class="next" aria-label="More work">
+        <a href="../../#work">← Back to the work</a>
+        <span>Next: Google Ads agent (coming soon)</span>
+      </nav>
+    </article>
+  </main>
+
+  <style is:global>
+    @view-transition { navigation: auto; }
+    :root { --cobalt:#1b2a8f; --navy:#0f1440; --orange:#F0A76F; --red:#E2553A; --cream:#EFE9DC; --ink:#151a4a; }
+    * { box-sizing: border-box; min-width: 0; }
+    html { background: var(--cream); }
+    body { margin: 0; font-family: 'Anybody Variable', 'Helvetica Neue', Arial, sans-serif; font-size: 17px; line-height: 1.6; color: var(--ink); background: var(--cream); overflow-x: clip; }
+    a { color: inherit; }
+    .nav { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 16px clamp(16px, 3vw, 40px); }
+    .nav a { color: var(--cream); text-decoration: none; font-weight: 600; font-size: 15px; }
+    .nav a:hover { color: var(--orange); }
+    a:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+    .top { position: relative; min-height: min(78vh, 760px); display: grid; align-items: end; padding: 120px clamp(20px, 6vw, 96px) clamp(80px, 12vh, 130px); color: var(--cream); filter: drop-shadow(0 6px 0 rgba(0,0,0,.18)); }
+    .top-art { position: absolute; inset: 0; clip-path: url(#torn); background: var(--navy); }
+    .top-art img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 55%; display: block; opacity: .55; }
+    .top-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(15,20,64,.92) 25%, rgba(15,20,64,.35)); }
+    .top-copy { position: relative; max-width: 920px; }
+    .kicker { margin: 0 0 14px; color: var(--orange); font-weight: 600; font-size: 16px; }
+    h1 { margin: 0; font-size: clamp(34px, 5vw, 64px); line-height: 1.02; font-weight: 820; font-stretch: 125%; letter-spacing: -0.025em; filter: url(#print); }
+    .result { margin: 28px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; filter: url(#print); }
+    .result .from { font-size: clamp(30px, 4vw, 52px); font-weight: 760; font-stretch: 125%; opacity: .55; text-decoration: line-through; text-decoration-thickness: 3px; }
+    .result .arrow { font-size: 30px; color: var(--orange); }
+    .result .to { font-size: clamp(44px, 6vw, 80px); font-weight: 820; font-stretch: 125%; color: var(--orange); line-height: 1; }
+    .result .unit { font-size: 17px; }
+
+    .paper { max-width: 1120px; margin: 0 auto; padding: clamp(24px, 5vh, 56px) clamp(20px, 6vw, 96px) 96px; }
+    .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 28px; margin: 0 0 clamp(40px, 7vh, 72px); padding: 0 0 28px; border-bottom: 2px solid rgba(21,26,74,.15); }
+    .facts dt { font-size: 14px; font-weight: 600; opacity: .65; }
+    .facts dd { margin: 4px 0 0; font-size: 16px; line-height: 1.4; }
+    section { margin: 0 0 clamp(40px, 7vh, 72px); }
+    h2 { margin: 0 0 16px; font-size: clamp(26px, 3vw, 38px); line-height: 1.08; font-weight: 820; font-stretch: 120%; letter-spacing: -0.02em; color: var(--cobalt); }
+    section > p { max-width: 64ch; margin: 0; }
+    .steps { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .steps li { display: grid; grid-template-columns: auto 1fr; gap: 14px; background: #f7f3ea; padding: 20px; box-shadow: 4px 5px 0 rgba(21,26,74,.14); }
+    .steps .n { width: 36px; height: 36px; display: grid; place-items: center; background: var(--cobalt); color: var(--cream); font-weight: 800; }
+    .steps h3 { margin: 4px 0 6px; font-size: 19px; line-height: 1.2; font-weight: 760; font-stretch: 110%; }
+    .steps p { margin: 0; font-size: 16px; line-height: 1.55; }
+    .numbers .big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .numbers .big > div { background: var(--navy); color: var(--cream); padding: 24px 22px; box-shadow: 4px 5px 0 rgba(21,26,74,.2); }
+    .numbers .v { margin: 0; white-space: nowrap; font-size: clamp(28px, 2.7vw, 40px); line-height: 1; font-weight: 820; font-stretch: 125%; color: var(--orange); filter: url(#print); }
+    .numbers .l { margin: 10px 0 0; font-size: 16px; line-height: 1.45; }
+    .next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding-top: 28px; border-top: 2px solid rgba(21,26,74,.15); font-weight: 600; }
+    .next a { color: var(--cobalt); }
+    .next span { opacity: .6; }
+    .draft { font-size: 14px; opacity: .6; margin: 0 0 16px; }
+    @media (max-width: 760px) {
+      .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .steps, .numbers .big { grid-template-columns: minmax(0, 1fr); }
+      .top { min-height: 82vh; }
+    }
+  </style>
+</body>
+</html>
