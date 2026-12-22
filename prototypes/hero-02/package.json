@@ -1,0 +1,16 @@
+{
+  "name": "hero-prototype-02",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "build:preview": "astro build && node scripts/relativize.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/anybody": "^5.2.0",
+    "astro": "^7.5.2",
+    "gsap": "^3.15.1"
+  }
+}
