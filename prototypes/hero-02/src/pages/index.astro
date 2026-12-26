@@ -1,6 +1,13 @@
 ---
 import '@fontsource-variable/anybody/standard.css';
-import { globeData, stops } from '../lib/globe-data.mjs';
+import { globeData } from '../lib/globe-data.mjs';
+// One word per stop, with one line of proof. The words add up at Toronto.
+const skills = [
+  { from: 'Changzhou → Carbondale', w: 'Systems', e: 'Information systems degree, plus an exchange semester in the US', at: 0 },
+  { from: 'New York', w: 'Data', e: 'MS in Marketing Intelligence, Fordham University', at: 1.6 },
+  { from: 'Shanghai', w: 'Brands', e: 'Client-facing on CPG brands: Kimberly-Clark, Pepsi, McDonald\'s', at: 2.6 },
+  { from: 'Toronto', w: 'Personalization', e: 'Personalization at BMO, run across marketing, dev, design and legal', at: 3.6 },
+];
 const base = import.meta.env.BASE_URL;
 // Card copy follows the resume source (AI-Enabled Growth version); headline results only, no internal detail.
 const work = [
@@ -71,10 +78,19 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
         <div class="route" id="route">
           <canvas id="globe" aria-hidden="true"></canvas>
           <script type="application/json" id="globeData" set:html={JSON.stringify(globeData)} />
-          <h2 class="route-title">The route so far</h2>
-          <ol class="stops" id="stops">
-            {stops.map((st, i) => <li data-i={i}><span class="stop-name">{st.name}</span><span class="stop-note">{st.note}</span></li>)}
-          </ol>
+          <div class="sum" id="sum">
+            <h2 class="sum-title">The route so far</h2>
+            <ol class="words" id="words">
+              {skills.map((k, i) => (
+                <li data-at={k.at}>
+                  <span class="from">{k.from}</span>
+                  <span class="w">{i > 0 && <span class="plus" aria-hidden="true">+ </span>}{k.w}</span>
+                  <span class="e">{k.e}</span>
+                </li>
+              ))}
+            </ol>
+            <p class="eq" id="eq"><span aria-hidden="true">= </span>agents that make go-to-market teams faster.</p>
+          </div>
         </div>
 
         <section class="work" id="work" aria-labelledby="work-title">
@@ -155,12 +171,22 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
 
     .route { position: absolute; inset: 0; z-index: 7; background: var(--cobalt); opacity: 0; visibility: hidden; }
     #globe { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .route-title { position: absolute; left: clamp(20px, 5vw, 72px); top: clamp(64px, 12vh, 120px); margin: 0; font-size: clamp(26px, 3.2vw, 46px); font-weight: 820; font-stretch: 125%; letter-spacing: -0.02em; line-height: 1.05; filter: url(#print); }
-    .stops { list-style: none; margin: 0; padding: 0; position: absolute; left: clamp(20px, 5vw, 72px); bottom: clamp(56px, 10vh, 110px); width: min(420px, 86vw); }
-    .stops li { position: absolute; bottom: 0; left: 0; display: grid; gap: 6px; opacity: 0; transform: translateY(12px); transition: opacity .35s, transform .35s; }
-    .stops li.on { opacity: 1; transform: none; }
-    .stop-name { font-size: clamp(22px, 2.4vw, 32px); font-weight: 760; font-stretch: 115%; color: var(--orange); filter: url(#print); }
-    .stop-note { font-size: 16px; line-height: 1.5; color: var(--cream); }
+    @media (min-aspect-ratio: 4/5) { .route::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,15,51,.8) 22%, rgba(11,15,51,0) 55%); pointer-events: none; } .sum { z-index: 1; } }
+    .sum { position: absolute; left: clamp(20px, 5vw, 72px); top: clamp(64px, 11vh, 120px); bottom: clamp(48px, 9vh, 100px); width: min(46vw, 620px); display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
+    .sum-title { margin: 0 0 18px; font-size: 15px; font-weight: 600; color: var(--orange); }
+    .words { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(6px, 1.2vh, 14px); }
+    .words li { display: grid; opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .35s; }
+    .words li.on { opacity: 1; transform: none; }
+    .from { font-size: 13px; font-weight: 600; opacity: .65; }
+    .w { font-size: clamp(30px, 3.5vw, 54px); line-height: 1; font-weight: 820; font-stretch: 112%; letter-spacing: -0.02em; filter: url(#print); }
+    .plus { color: var(--orange); }
+    .e { font-size: 15px; line-height: 1.45; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .35s, opacity .35s, margin .35s; }
+    .words li.now .e { max-height: 3em; opacity: .9; margin-top: 6px; }
+    .eq { margin: clamp(14px, 2.4vh, 26px) 0 0; font-size: clamp(22px, 2.3vw, 34px); line-height: 1.12; font-weight: 820; font-stretch: 118%; color: var(--orange); opacity: 0; visibility: hidden; filter: url(#print); }
+    @media (max-aspect-ratio: 4/5) {
+      .sum { top: auto; bottom: 0; left: 0; right: 0; width: auto; padding: 40px 6vw 34px; justify-content: flex-end; background: linear-gradient(transparent, rgba(11,15,51,.92) 30%); }
+      .w { font-size: 30px; } .e { font-size: 14px; } .eq { font-size: 22px; }
+    }
 
     .work { position: absolute; inset: 0; z-index: 8; background: var(--navy); padding: 72px 0 48px; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; }
     .work h2 { margin: 0 0 clamp(20px, 4vh, 40px); padding: 0 clamp(20px, 5vw, 72px); font-size: clamp(30px, 3.6vw, 52px); font-weight: 820; font-stretch: 125%; letter-spacing: -0.02em; filter: url(#print); }
@@ -247,11 +273,13 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(e => addEventListener(e, skip, { once: true, passive: true }));
 
     const globe = createGlobe($('globe') as HTMLCanvasElement, JSON.parse($('globeData').textContent!));
-    const stopEls = [...document.querySelectorAll<HTMLElement>('#stops li')];
+    const wordEls = [...document.querySelectorAll<HTMLElement>('#words li')];
     function drawGlobe() {
       globe.draw();
       const r = globe.state.route;
-      stopEls.forEach((li, i) => li.classList.toggle('on', r > i - 0.45 && r <= i + 0.55));
+      let last = -1;
+      wordEls.forEach((li, i) => { const on = r >= Number(li.dataset.at) && globe.state.route > 0.0001 || (i === 0 && r > 0.0001); li.classList.toggle('on', on); if (on) last = i; });
+      wordEls.forEach((li, i) => li.classList.toggle('now', i === last && r < 3.98));
     }
 
     let tl: gsap.core.Timeline | null = null;
@@ -278,15 +306,17 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
         .addLabel('route', 4)
       // Beat 3 · the route lights up, Changzhou to Toronto
         .to(globe.state, { route: 4, duration: 3, ease: 'sine.inOut', onUpdate: drawGlobe }, 4)
-      // Beat 4 · push into Toronto
-        .to(globe.state, { zoom: R ? 1.1 : 7, duration: 1, ease: 'power2.in', onUpdate: drawGlobe }, 7.1)
-        .to('.route-title, #stops', { autoAlpha: 0, duration: 0.3 }, 7.1)
-        .to('#route', { autoAlpha: 0, duration: 0.25 }, 7.7)
-        .fromTo('#work', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 7.95)
-        .from('#track', { y: R ? 0 : 40, duration: 0.5, ease: 'power2.out' }, 7.95)
-        .addLabel('work', 8.4)
+      // Beat 4 · the words add up, then push into Toronto
+        .to('#eq', { autoAlpha: 1, duration: 0.3 }, 7.0)
+        .addLabel('sum', 7.3)
+        .to(globe.state, { zoom: R ? 1.1 : 7, duration: 1, ease: 'power2.in', onUpdate: drawGlobe }, 7.6)
+        .to('#sum', { autoAlpha: 0, duration: 0.3 }, 8.0)
+        .to('#route', { autoAlpha: 0, duration: 0.25 }, 8.2)
+        .fromTo('#work', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 8.45)
+        .from('#track', { y: R ? 0 : 40, duration: 0.5, ease: 'power2.out' }, 8.45)
+        .addLabel('work', 8.9)
       // Beat 5 · track sideways through the work
-        .to('#track', { x: () => -Math.max(0, ($('track').scrollWidth) - scroller.clientWidth), duration: 1.6 }, 8.4)
+        .to('#track', { x: () => -Math.max(0, ($('track').scrollWidth) - scroller.clientWidth), duration: 1.2 }, 8.9)
         .to({}, { duration: 0.2 });
       drawGlobe();
     }

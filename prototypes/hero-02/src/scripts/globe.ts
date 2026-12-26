@@ -34,7 +34,7 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData) {
     const plane = planeAt(state.route);
     const center: [number, number] = [plane[0], plane[1] * 0.6];
     const R = Math.min(w, h) * 0.44 * state.zoom;
-    const cy = h * 0.5, cx = w > h * 1.2 ? w * 0.6 : w / 2;
+    const cy = h * 0.5, cx = w > h * 1.2 ? w * 0.66 : w / 2;
     proj.scale(R).translate([cx, cy]).rotate([-center[0], -center[1]]);
 
     ctx.fillStyle = HALO;
