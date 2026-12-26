@@ -1,12 +1,13 @@
 ---
 import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/hanken-grotesk';
 import { globeData } from '../lib/globe-data.mjs';
 // One word per stop, with one line of proof. The words add up at Toronto.
 const skills = [
-  { from: 'Changzhou → Carbondale', w: 'Systems', e: 'Information systems degree, plus an exchange semester in the US', at: 0 },
-  { from: 'New York', w: 'Data', e: 'MS in Marketing Intelligence, Fordham University', at: 1.6 },
-  { from: 'Shanghai', w: 'Brands', e: 'Client-facing on CPG brands: Kimberly-Clark, Pepsi, McDonald\'s', at: 2.6 },
-  { from: 'Toronto', w: 'Personalization', e: 'Personalization at BMO, run across marketing, dev, design and legal', at: 3.6 },
+  { from: 'Changzhou → Carbondale', w: 'Systems', e: 'An information systems degree, plus an exchange semester in the US.', tags: ['Databases', 'Information management'], at: 0 },
+  { from: 'New York', w: 'Analytics', e: 'MS in Marketing Intelligence at Fordham.', tags: ['SQL', 'Marketing analytics', 'Research'], at: 1.6 },
+  { from: 'Shanghai', w: 'Campaigns', e: 'Client-facing on CPG brands: Kimberly-Clark, Pepsi, McDonald\'s.', tags: ['Client management', 'Launches', 'Project management'], at: 2.6 },
+  { from: 'Toronto', w: 'Experiments', e: 'Personalization and A/B testing at a big Canadian bank, plus 120+ Google Ads accounts.', tags: ['Adobe Target', 'A/B & MVT testing', 'Stakeholder management'], at: 3.6 },
 ];
 const base = import.meta.env.BASE_URL;
 // Card copy follows the resume source (AI-Enabled Growth version); headline results only, no internal detail.
@@ -86,6 +87,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
                   <span class="from">{k.from}</span>
                   <span class="w">{i > 0 && <span class="plus" aria-hidden="true">+ </span>}{k.w}</span>
                   <span class="e">{k.e}</span>
+                  <span class="tags">{k.tags.map((t) => <span>{t}</span>)}</span>
                 </li>
               ))}
             </ol>
@@ -118,7 +120,8 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     :root { --cobalt:#1b2a8f; --navy:#0f1440; --orange:#F0A76F; --red:#E2553A; --cream:#EFE9DC; }
     * { box-sizing: border-box; }
     html, body { margin: 0; background: var(--navy); color: var(--cream); }
-    body { font-family: 'Anybody Variable', 'Helvetica Neue', Arial, sans-serif; }
+    body { font-family: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif; }
+    h1, .work h2, .w, .eq, .card h3, .route-big { font-family: 'Anybody Variable', 'Helvetica Neue', Arial, sans-serif; }
     .skip { position: fixed; left: 12px; top: -60px; z-index: 50; background: var(--cream); color: var(--navy); padding: 8px 12px; }
     .skip:focus { top: 12px; }
     .hero { height: calc(1000 * var(--vh)); position: relative; }
@@ -177,10 +180,14 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     .words { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(6px, 1.2vh, 14px); }
     .words li { display: grid; opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .35s; }
     .words li.on { opacity: 1; transform: none; }
-    .from { font-size: 13px; font-weight: 600; opacity: .65; }
+    .from { font-size: 14px; font-weight: 600; letter-spacing: .01em; opacity: .75; margin-bottom: 2px; }
     .w { font-size: clamp(30px, 3.5vw, 54px); line-height: 1; font-weight: 820; font-stretch: 112%; letter-spacing: -0.02em; filter: url(#print); }
     .plus { color: var(--orange); }
-    .e { font-size: 15px; line-height: 1.45; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .35s, opacity .35s, margin .35s; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tags span { font-size: 12.5px; font-weight: 600; padding: 3px 9px; border: 1.5px solid rgba(239,233,220,.45); color: var(--cream); }
+    .words li.now .tags span { border-color: var(--orange); color: var(--orange); }
+    @media (max-height: 760px), (max-aspect-ratio: 4/5) { .words li:not(.now) .tags { display: none; } }
+    .e { font-size: 16px; line-height: 1.45; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .35s, opacity .35s, margin .35s; }
     .words li.now .e { max-height: 3em; opacity: .9; margin-top: 6px; }
     .eq { margin: clamp(14px, 2.4vh, 26px) 0 0; font-size: clamp(22px, 2.3vw, 34px); line-height: 1.12; font-weight: 820; font-stretch: 118%; color: var(--orange); opacity: 0; visibility: hidden; filter: url(#print); }
     @media (max-aspect-ratio: 4/5) {

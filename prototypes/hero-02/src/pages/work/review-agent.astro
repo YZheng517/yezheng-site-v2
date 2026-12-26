@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/hanken-grotesk';
 const base = import.meta.env.BASE_URL;
 const facts = [
   ['Role', 'Designed, built and rolled out'],
@@ -100,8 +101,9 @@ const steps = [
     :root { --cobalt:#1b2a8f; --navy:#0f1440; --orange:#F0A76F; --red:#E2553A; --cream:#EFE9DC; --ink:#151a4a; }
     * { box-sizing: border-box; min-width: 0; }
     html { background: var(--cream); }
-    body { margin: 0; font-family: 'Anybody Variable', 'Helvetica Neue', Arial, sans-serif; font-size: 17px; line-height: 1.6; color: var(--ink); background: var(--cream); overflow-x: clip; }
+    body { margin: 0; font-family: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif; font-size: 17px; line-height: 1.6; color: var(--ink); background: var(--cream); overflow-x: clip; }
     a { color: inherit; }
+    h1, h2, .steps h3, .numbers .v, .result .from, .result .to { font-family: 'Anybody Variable', 'Helvetica Neue', Arial, sans-serif; }
     .nav { position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 16px clamp(16px, 3vw, 40px); }
     .nav a { color: var(--cream); text-decoration: none; font-weight: 600; font-size: 15px; }
     .nav a:hover { color: var(--orange); }
