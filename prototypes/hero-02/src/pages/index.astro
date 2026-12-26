@@ -177,15 +177,16 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     @media (min-aspect-ratio: 4/5) { .route::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,15,51,.8) 22%, rgba(11,15,51,0) 55%); pointer-events: none; } .sum { z-index: 1; } }
     .sum { position: absolute; left: clamp(20px, 5vw, 72px); top: clamp(64px, 11vh, 120px); bottom: clamp(48px, 9vh, 100px); width: min(46vw, 620px); display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
     .sum-title { margin: 0 0 18px; font-size: 15px; font-weight: 600; color: var(--orange); }
-    .words { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(6px, 1.2vh, 14px); }
+    .words { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(10px, 2vh, 20px); }
     .words li { display: grid; opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .35s; }
     .words li.on { opacity: 1; transform: none; }
     .from { font-size: 14px; font-weight: 600; letter-spacing: .01em; opacity: .75; margin-bottom: 2px; }
     .w { font-size: clamp(30px, 3.5vw, 54px); line-height: 1; font-weight: 820; font-stretch: 112%; letter-spacing: -0.02em; filter: url(#print); }
     .plus { color: var(--orange); }
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .tags span { font-size: 12.5px; font-weight: 600; padding: 3px 9px; border: 1.5px solid rgba(239,233,220,.45); color: var(--cream); }
-    .words li.now .tags span { border-color: var(--orange); color: var(--orange); }
+    .tags { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 6px; font-size: 14px; font-weight: 650; letter-spacing: .01em; color: rgba(239,233,220,.72); }
+    .tags span:not(:last-child)::after { content: '·'; margin: 0 9px; color: var(--orange); font-weight: 800; }
+    .words li.now .tags { color: var(--orange); }
+    .words li.now .tags span:not(:last-child)::after { color: var(--cream); }
     @media (max-height: 760px), (max-aspect-ratio: 4/5) { .words li:not(.now) .tags { display: none; } }
     .e { font-size: 16px; line-height: 1.45; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .35s, opacity .35s, margin .35s; }
     .words li.now .e { max-height: 3em; opacity: .9; margin-top: 6px; }
