@@ -96,7 +96,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
         </div>
 
         <section class="work" id="work" aria-labelledby="work-title">
-          <h2 id="work-title">Selected work</h2>
+          <h2 id="work-title">Highlights</h2>
           <div class="track" id="track">
             {work.map((w) => {
               const inner = <><span class="card-band" style={w.href ? `view-transition-name: card-${w.n}` : undefined}></span><span class="card-n">{w.n} · {w.meta}</span><h3>{w.t}</h3><p>{w.d}</p>{w.href ? <span class="card-go">Read the case study →</span> : <span class="card-soon">Case study coming soon</span>}</>;
