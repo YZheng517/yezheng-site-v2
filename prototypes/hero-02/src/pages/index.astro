@@ -11,10 +11,11 @@ const skills = [
 ];
 const base = import.meta.env.BASE_URL;
 // Card copy follows the resume source (AI-Enabled Growth version); headline results only, no internal detail.
+// One number per card, same shape on every card so the row lines up.
 const work = [
-  { n: '01', href: 'work/review-agent/', meta: 'BMO · 2026', t: 'Campaign-review agent', d: 'An LLM agent that reviews campaigns for a five-person team. Review time went from about 30 minutes to 5–10.', c: 'cobalt' },
-  { n: '02', meta: 'Freelance · 2026', t: 'Google Ads agent on my own MCP server', d: 'Health checks, search terms, keyword and asset performance and change history in one workflow. A full account review in about 20 minutes.', c: 'orange' },
-  { n: '03', meta: 'BMO InnoV8 Hackathon · 2026', t: '2nd place: first-time investor guide', d: 'A concept that turns bank data into educational investment recommendations, lowering the barrier for first-time investors.', c: 'red' },
+  { n: '01', href: 'work/review-agent/', meta: 'BMO · 2026', stat: '3×', lab: 'faster campaign reviews', t: 'Campaign-review agent', d: 'An LLM agent that reviews campaigns the way a five-person team does.', c: 'cobalt' },
+  { n: '02', meta: 'Freelance · 2026', stat: '20 min', lab: 'per Google Ads account audit', t: 'Google Ads audit agent', d: 'Runs on a Google Ads MCP server I built. Used for client audits.', c: 'orange' },
+  { n: '03', meta: 'Hackathon · 2026', stat: '2nd', lab: 'place at BMO InnoV8', t: 'First-time investor guide', d: 'Bank data turned into plain-language guidance for new investors.', c: 'red' },
 ];
 // Scene geometry is measured on the 1536 × 864 illustration and written in % of that frame.
 // Right-hand window mullion, drawn again above the plane so the plane flies behind it.
@@ -98,8 +99,17 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
         <section class="work" id="work" aria-labelledby="work-title">
           <h2 id="work-title">Highlights</h2>
           <div class="track" id="track">
+            <div class="flight" id="flight" aria-hidden="true"><span class="fl-line" id="flLine"></span>
+              <svg class="wplane" id="wplane" viewBox="0 0 64 28"><path d="M2 15 C8 12 40 11 52 11 C58 11 62 13 62 15 C62 17 58 18 52 18 L22 18 L12 26 L7 26 L12 18 L6 18 L2 23 L0 23 L2 16 Z M30 11 L22 2 L27 2 L40 11 Z" fill="#EFE9DC" /><circle cx="25" cy="3.5" r="2.2" fill="#E2553A" /></svg>
+            </div>
             {work.map((w) => {
-              const inner = <><span class="card-band" style={w.href ? `view-transition-name: card-${w.n}` : undefined}></span><span class="card-n">{w.n} · {w.meta}</span><h3>{w.t}</h3><p>{w.d}</p>{w.href ? <span class="card-go">Read the case study →</span> : <span class="card-soon">Case study coming soon</span>}</>;
+              const inner = <>
+                <span class="card-band" style={w.href ? `view-transition-name: card-${w.n}` : undefined}>
+                  <span class="card-meta">{w.n} · {w.meta}</span>
+                  <span class="card-stat"><strong>{w.stat}</strong><span>{w.lab}</span></span>
+                </span>
+                <span class="card-body"><h3>{w.t}</h3><p>{w.d}</p>{w.href ? <span class="card-go">Read the case study →</span> : <span class="card-soon">Case study coming soon</span>}</span>
+              </>;
               return w.href ? <a class={`card c-${w.c}`} href={w.href}>{inner}</a> : <article class={`card c-${w.c}`}>{inner}</article>;
             })}
           </div>
@@ -198,20 +208,26 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
 
     .work { position: absolute; inset: 0; z-index: 8; background: var(--navy); padding: 72px 0 48px; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; }
     .work h2 { margin: 0 0 clamp(20px, 4vh, 40px); padding: 0 clamp(20px, 5vw, 72px); font-size: clamp(30px, 3.6vw, 52px); font-weight: 820; font-stretch: 125%; letter-spacing: -0.02em; filter: url(#print); }
-    .track { display: flex; gap: clamp(16px, 2vw, 28px); padding: 0 clamp(20px, 5vw, 72px); width: max-content; will-change: transform; }
-    .card { width: clamp(260px, 28.5vw, 440px); background: var(--cream); color: var(--navy); padding: 0 0 22px; display: grid; gap: 10px; box-shadow: 4px 5px 0 rgba(0,0,0,.28); }
-    .card-band { height: clamp(120px, 30vh, 300px); background: var(--cobalt); }
-    .c-orange .card-band { background: var(--orange); } .c-red .card-band { background: var(--red); } .c-navy .card-band { background: #0b0f33; }
-    .card-n, .card h3, .card p { margin: 0; padding: 0 20px; }
-    .card { align-content: start; }
-    .card-n { font-size: 14px; font-weight: 600; opacity: .7; }
-    .card h3 { font-size: 22px; line-height: 1.15; font-weight: 780; font-stretch: 112%; }
-    .card p { font-size: 16px; line-height: 1.5; }
-    a.card { text-decoration: none; transition: transform .25s; } a.card:hover { transform: translateY(-4px); }
-    .card-go, .card-soon { margin: 0; padding: 0 20px; font-size: 15px; font-weight: 600; }
+    .track { position: relative; display: flex; gap: clamp(16px, 2vw, 28px); padding: 44px clamp(20px, 5vw, 72px) 0; width: max-content; will-change: transform; }
+    .flight { position: absolute; inset: 0 0 auto 0; height: 44px; pointer-events: none; }
+    .fl-line { position: absolute; top: 18px; height: 2px; background: repeating-linear-gradient(90deg, rgba(239,233,220,.6) 0 3px, transparent 3px 11px); }
+    .wplane { position: absolute; top: 6px; left: 0; width: 44px; overflow: visible; filter: url(#print) drop-shadow(0 0 6px rgba(240,167,111,.35)); }
+    .card { position: relative; width: clamp(260px, 28.5vw, 420px); background: var(--cream); color: var(--navy); display: grid; grid-template-rows: auto 1fr; box-shadow: 4px 5px 0 rgba(0,0,0,.28); text-decoration: none; }
+    .card::before { content: ''; position: absolute; top: -32px; left: 22px; width: 12px; height: 12px; background: var(--cream); outline: 2px solid var(--navy); transition: background .3s; }
+    .card.passed::before { background: var(--red); }
+    .card-band { height: clamp(170px, 27vh, 250px); padding: 20px 22px 22px; display: flex; flex-direction: column; justify-content: space-between; background: var(--cobalt); color: var(--cream); }
+    .c-orange .card-band { background: var(--orange); color: #0b0f33; } .c-red .card-band { background: var(--red); }
+    .card-meta { font-size: 14px; font-weight: 650; opacity: .85; }
+    .card-stat strong { display: block; font-family: 'Anybody Variable', 'Helvetica Neue', Arial, sans-serif; font-size: clamp(48px, 5vw, 76px); line-height: .9; font-weight: 820; font-stretch: 125%; letter-spacing: -0.03em; filter: url(#print); }
+    .card-stat span { display: block; margin-top: 8px; font-size: 15px; font-weight: 650; }
+    .card-body { padding: 18px 22px 20px; display: grid; gap: 8px; align-content: start; }
+    .card h3, .card p { margin: 0; }
+    .card h3 { font-size: 22px; line-height: 1.15; font-weight: 780; font-stretch: 112%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card p { font-size: 16px; line-height: 1.5; min-height: 3em; }
+    a.card { transition: transform .25s; } a.card:hover { transform: translateY(-4px); }
+    .card-go, .card-soon { margin-top: 4px; font-size: 15px; font-weight: 650; }
     .card-go { color: var(--cobalt); } .card-soon { opacity: .55; }
-    .draft { position: absolute; left: clamp(20px, 5vw, 72px); bottom: 20px; margin: 0; font-size: 13px; opacity: .7; }
-    @media (max-aspect-ratio: 4/5) { .card { width: 74vw; } .card-band { height: 18vh; } }
+    @media (max-aspect-ratio: 4/5) { .card { width: 76vw; } .card-band { height: 20vh; min-height: 150px; } .card h3 { white-space: normal; min-height: 2.3em; font-size: 20px; } .card p { min-height: 4.5em; } }
   </style>
 
   <script>
@@ -290,6 +306,25 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
       wordEls.forEach((li, i) => li.classList.toggle('now', i === last && r < 3.98));
     }
 
+    // The plane carries on into the highlights: it flies along a dotted line over the cards.
+    const flight = { p: 0, stops: [] as number[] };
+    const cards = [...document.querySelectorAll<HTMLElement>('#track .card')];
+    function layoutFlight() {
+      flight.stops = cards.map(c => c.offsetLeft + 28);
+      const line = $('flLine');
+      line.style.left = flight.stops[0] + 'px';
+      line.style.width = (flight.stops[flight.stops.length - 1] - flight.stops[0]) + 'px';
+      placePlane();
+    }
+    function placePlane() {
+      const st = flight.stops; if (!st.length) return;
+      const x = st[0] + (st[st.length - 1] - st[0]) * flight.p;
+      gsap.set('#wplane', { x: x - 22, y: flight.p < 0 ? flight.p * 120 : 0, rotation: flight.p < 0 ? -18 : 0, opacity: flight.p < -0.2 ? 0 : 1 });
+      cards.forEach(c => c.classList.toggle('passed', c.offsetLeft + 28 <= x + 2));
+    }
+    layoutFlight();
+    new ResizeObserver(layoutFlight).observe($('track'));
+
     let tl: gsap.core.Timeline | null = null;
     function camera() {
       ScrollTrigger.getAll().forEach(t => t.kill());
@@ -322,9 +357,11 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
         .to('#route', { autoAlpha: 0, duration: 0.25 }, 8.2)
         .fromTo('#work', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 8.45)
         .from('#track', { y: R ? 0 : 40, duration: 0.5, ease: 'power2.out' }, 8.45)
+        .fromTo(flight, { p: -0.25 }, { p: 0, duration: 0.45, ease: 'power2.out', onUpdate: placePlane }, 8.45)
         .addLabel('work', 8.9)
       // Beat 5 · track sideways through the work
         .to('#track', { x: () => -Math.max(0, ($('track').scrollWidth) - scroller.clientWidth), duration: 1.2 }, 8.9)
+        .to(flight, { p: 1, duration: 1.2, onUpdate: placePlane }, 8.9)
         .to({}, { duration: 0.2 });
       drawGlobe();
     }
