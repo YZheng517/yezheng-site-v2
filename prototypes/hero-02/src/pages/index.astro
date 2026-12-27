@@ -319,11 +319,11 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     }
 
     // Highlights drift slowly to the left on their own; scrolling nudges them faster; the plane holds its
-    // place over the dotted line and each stop turns red as it passes under it. Hover, focus or the
-    // Pause button stops the drift; reduced motion keeps everything still.
+    // place over the dotted line and each stop turns red as it passes under it. The mouse steers the
+    // speed and direction; keyboard focus or the Pause button stops it; reduced motion keeps it still.
     const track = $('track'), rail = $('rail'), mqBtn = $('mq') as HTMLButtonElement;
     const cards = [...track.querySelectorAll<HTMLElement>('.card')];
-    const mq = { x: 0, set: 0, boost: 0, paused: false, hover: false, active: false, enter: 0, planeX: 0, wait: 0 };
+    const mq = { x: 0, set: 0, boost: 0, paused: false, hover: false, active: false, enter: 0, planeX: 0, wait: 0, v: 26, steer: 0 };
     function measureSet() {
       const clone = track.querySelector<HTMLElement>('[data-clone]');
       mq.set = clone ? clone.offsetLeft - cards[0].offsetLeft : 0;
@@ -332,7 +332,8 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     function renderMq() {
       gsap.set(track, { x: mq.x });
       const e = mq.enter; // 0 → plane off to the top left, 1 → in place
-      gsap.set('#wplane', { x: mq.planeX * e - 60 * (1 - e) - 22, y: -90 * (1 - e), rotation: -16 * (1 - e) + Math.min(mq.boost, 160) / 40, opacity: e > 0.05 ? 1 : 0 });
+      const back = mq.v < -4; // cards moving right: the plane turns round
+      gsap.set('#wplane', { x: mq.planeX * e - 60 * (1 - e) - 22, y: -90 * (1 - e), rotation: -16 * (1 - e) + Math.max(-6, Math.min(6, mq.v / 40)) * (back ? -1 : 1), scaleX: back ? -1 : 1, opacity: e > 0.05 ? 1 : 0 });
       const px = mq.planeX + 4;
       cards.forEach(c => c.classList.toggle('passed', c.offsetLeft + 28 + mq.x <= px && mq.enter > 0.9));
     }
@@ -341,16 +342,22 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     gsap.ticker.add((_t, dt) => {
       if (!mq.active || reduce.matches) return;
       if (mq.wait > 0) { mq.wait -= dt / 1000; return; } // let 01 be read first
-      const still = mq.paused || mq.hover;
-      const v = (still ? 0 : 26) + mq.boost;
+      // The mouse steers: right of centre speeds the drift up, left of centre slows it and then reverses it.
+      const target = mq.paused || mq.hover ? 0 : 26 + mq.steer * 260 + mq.boost;
+      mq.v += (target - mq.v) * Math.min(1, dt / 180);
       mq.boost *= Math.pow(0.04, dt / 1000);
-      mq.x -= v * dt / 1000;
+      mq.x -= mq.v * dt / 1000;
       if (mq.set && mq.x <= -mq.set) mq.x += mq.set;
       if (mq.x > 0) mq.x -= mq.set;
       renderMq();
     });
-    rail.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') mq.hover = true; });
-    rail.addEventListener('pointerleave', () => { mq.hover = false; });
+    rail.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const r = rail.getBoundingClientRect();
+      const n = (e.clientX - r.left) / r.width * 2 - 1; // -1 left edge … 1 right edge
+      mq.steer = Math.sign(n) * Math.max(0, Math.abs(n) - 0.15) / 0.85; // small dead zone in the middle
+    });
+    rail.addEventListener('pointerleave', () => { mq.steer = 0; });
     rail.addEventListener('focusin', () => { mq.hover = true; });
     rail.addEventListener('focusout', () => { mq.hover = false; });
     mqBtn.addEventListener('click', () => {
