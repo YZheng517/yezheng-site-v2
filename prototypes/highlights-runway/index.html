@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highlights · Runway</title>
+<meta name="claude:search" content="Concept for a portfolio Highlights section: a night runway in 3D perspective heading towards the Toronto skyline. Scrolling taxis a plane down the runway; each highlight's number is painted on the tarmac like a runway marking, with a sign beside it, and at the end the plane takes off.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--cobalt:#1b2a8f;--navy:#0f1440;--deep:#080b26;--orange:#F0A76F;--red:#E2553A;--cream:#EFE9DC}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--cream);font:16px/1.5 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif}
+.d{font-family:'Anybody','Helvetica Neue',Arial,sans-serif;font-stretch:125%;font-weight:820;letter-spacing:-.025em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="print"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+
+<style>
+.sky{position:fixed;inset:0;background:linear-gradient(#060820 0%,#14206e 36%,#2a3a9e 46%,#0d1238 46.2%,#060820 100%)}
+.stars{position:fixed;inset:0 0 56% 0;background-image:radial-gradient(1px 1px at 12% 20%,#fff8 50%,transparent),radial-gradient(1px 1px at 33% 8%,#fff6 50%,transparent),radial-gradient(1.5px 1.5px at 58% 26%,#fff9 50%,transparent),radial-gradient(1px 1px at 78% 12%,#fff7 50%,transparent),radial-gradient(1px 1px at 90% 30%,#fff5 50%,transparent),radial-gradient(1px 1px at 45% 36%,#fff4 50%,transparent)}
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:9;opacity:.2;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.view{position:fixed;inset:0;perspective:700px;perspective-origin:50% 46%;overflow:hidden}
+.world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.ground{position:absolute;left:-700px;top:0;width:1400px;transform-origin:50% 0;transform-style:preserve-3d;background:linear-gradient(90deg,transparent 0,transparent 260px,#1a1f4a 260px,#262d66 700px,#1a1f4a 1140px,transparent 1140px)}
+.cl{position:absolute;left:695px;width:10px;height:150px;background:var(--cream);opacity:.7}
+.lt{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--orange);box-shadow:0 0 18px 6px rgba(240,167,111,.55)}
+.paint{position:absolute;left:280px;width:840px;text-align:center;color:var(--cream);font-size:440px;line-height:.8;opacity:.88;filter:url(#print)}
+.paint small{display:block;font-family:'Hanken Grotesk',sans-serif;font-stretch:100%;font-size:44px;letter-spacing:.02em;font-weight:800;margin-top:26px;opacity:.85}
+.sign{position:absolute;width:760px;padding:40px 44px 44px;background:var(--cream);color:#151a4a;box-shadow:12px 14px 0 rgba(0,0,0,.35);transform-origin:50% 100%}
+.sign .k{font-weight:800;font-size:26px;letter-spacing:.02em}
+.sign h2{margin:12px 0 14px;font-size:60px;line-height:1.02}
+.sign p{margin:0;font-size:31px;line-height:1.4}
+.sign .t{margin-top:18px;font-size:24px;font-weight:800;color:var(--cobalt)}
+.sign .t span:not(:last-child)::after{content:'·';margin:0 9px;opacity:.6}
+.sign .post{position:absolute;left:50%;top:100%;width:14px;height:900px;margin-left:-7px;background:#c9c2b2}
+.s0 .bar{background:var(--cobalt)}.s1 .bar{background:var(--orange)}.s2 .bar{background:var(--red)}
+.sign .bar{position:absolute;left:0;top:0;bottom:0;width:14px}
+.city{position:absolute;left:-3000px;width:6000px;height:900px;transform-origin:50% 100%}
+.city svg{width:100%;height:100%;display:block}
+</style>
+<div class="sky"></div><div class="stars"></div>
+<div class="view" id="view"><div class="world" id="world"></div></div>
+
+<style>
+.plane{position:fixed;left:50%;bottom:9vh;width:clamp(70px,9vw,120px);margin-left:calc(clamp(70px,9vw,120px) / -2);z-index:5;filter:url(#print) drop-shadow(0 14px 10px rgba(0,0,0,.5));transform-origin:50% 60%}
+.hud{position:fixed;z-index:6;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:18px clamp(16px,3vw,40px)}
+.hud a{color:var(--cream);text-decoration:none;font-weight:700;font-size:15px}
+.title{position:fixed;z-index:6;left:clamp(16px,3vw,40px);top:58px}
+.title h1{margin:0;font-size:clamp(30px,3.6vw,52px);line-height:1;filter:url(#print)}
+.title p{margin:6px 0 0;opacity:.8}
+.ctl{position:fixed;z-index:6;right:clamp(16px,3vw,40px);bottom:20px;display:flex;gap:8px;align-items:center}
+.ctl button{min-height:44px;padding:0 16px;border-radius:999px;border:0;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:rgba(239,233,220,.14);color:var(--cream)}
+.ctl button.main{background:var(--cream);color:var(--deep)}
+.ctl button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.stop{position:fixed;z-index:6;left:clamp(16px,3vw,40px);bottom:26px;font-size:14px;font-weight:700;opacity:.8}
+.stop b{color:var(--orange)}
+.cap{position:fixed;z-index:6;left:16px;right:16px;bottom:78px;padding:16px 18px;background:var(--cream);color:#151a4a;box-shadow:6px 7px 0 rgba(0,0,0,.35);display:none;transition:opacity .3s}
+.cap .k{font-weight:800;font-size:13px}.cap h2{margin:4px 0 4px;font-size:22px;line-height:1.1}.cap p{margin:0;font-size:15px}
+@media (max-width:760px){.sign{display:none}.cap{display:block}.title p{display:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+<svg class="plane" id="plane" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 C54 4 56 10 56 18 L56 38 L94 58 L94 66 L56 56 L55 80 L68 90 L68 96 L50 91 L32 96 L32 90 L45 80 L44 56 L6 66 L6 58 L44 38 L44 18 C44 10 46 4 50 4Z" fill="#EFE9DC"/><circle cx="92" cy="62" r="2.5" fill="#E2553A"/><circle cx="8" cy="62" r="2.5" fill="#7fd1a6"/></svg>
+<header class="hud"><a href="#">Ye Zheng</a><a href="#">Work</a></header>
+<div class="title"><h1 class="d">Highlights</h1><p>Scroll to taxi. Three stops, then take-off.</p></div>
+<p class="stop" id="stop" aria-live="polite"></p>
+<div class="ctl"><button type="button" id="prev">Back</button><button type="button" class="main" id="next">Next stop</button></div>
+<section class="cap" id="cap" aria-live="polite"></section>
+<section class="sr" aria-label="Highlights" id="sr"></section>
+
+<script>
+{
+  const items = [
+    { stat: '3×', sub: 'faster campaign reviews', k: 'AI agent · BMO', title: 'An AI agent that reviews campaigns', p: 'Rolled out to a five-person marketing team. Each review went from about 30 minutes to 5–10.', t: ['LLM agent', 'Workflow automation', 'Rollout'] },
+    { stat: '20', sub: 'minute Google Ads audits', k: 'AI agent · Freelance', title: 'An AI agent for Google Ads audits', p: 'Runs on an MCP server I built. I use it for client account reviews.', t: ['MCP server', 'AI agent', 'Google Ads'] },
+    { stat: '2nd', sub: 'place, bank hackathon', k: 'Hackathon · 2nd place', title: 'Investing, explained for first-timers', p: 'A product concept that turns bank data into plain-language guidance for new investors.', t: ['Product concept', 'Fintech', 'Pitch'] },
+  ];
+  const $ = id => document.getElementById(id);
+  const world = $('world'), plane = $('plane');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const GAP = 2600, START = 1500, END = START + GAP * items.length + 1200, FLOOR = 260;
+  const stopsZ = items.map((_, i) => START + GAP * i);
+  const OFF = -900; // camera halts this far before each painted number
+
+  // ground with centre line, edge lights and painted numbers
+  const g = document.createElement('div'); g.className = 'ground';
+  g.style.height = (END + 4000) + 'px';
+  g.style.transform = `translateY(${FLOOR}px) rotateX(-90deg)`;
+  let html = '';
+  for (let z = 0; z < END + 4000; z += 340) html += `<span class="cl" style="top:${z}px"></span>`;
+  for (let z = 0; z < END + 4000; z += 260) html += `<span class="lt" style="left:250px;top:${z}px"></span><span class="lt" style="left:1138px;top:${z}px"></span>`;
+  items.forEach((it, i) => { html += `<div class="paint d" style="top:${stopsZ[i] - 120}px;transform:scaleY(-1)">${it.stat}<small>${it.sub}</small></div>`; });
+  g.innerHTML = html;
+  world.appendChild(g);
+  // rotateX(-90deg) lays the ground away from the camera
+  // signs beside the runway, alternating sides
+  items.forEach((it, i) => {
+    const s = document.createElement('div');
+    s.className = `sign s${i}`;
+    const left = i % 2 === 0;
+    s.style.transform = `translate3d(${left ? -1250 : 490}px,${FLOOR - 1080}px,${-stopsZ[i] - 250}px) rotateY(${left ? 28 : -28}deg)`;
+    s.innerHTML = `<span class="bar"></span><div class="k">${it.k}</div><h2 class="d">${it.title}</h2><p>${it.p}</p><div class="t">${it.t.map(x => `<span>${x}</span>`).join('')}</div><span class="post"></span>`;
+    world.appendChild(s);
+    it.el = s;
+  });
+  // Toronto skyline at the end of the runway
+  const c = document.createElement('div'); c.className = 'city';
+  c.style.transform = `translate3d(0,${FLOOR - 900}px,${-END - 3200}px)`;
+  c.innerHTML = `<svg viewBox="0 0 600 90" preserveAspectRatio="none"><path fill="#0a0d2c" d="M0 90 V70 h30 v-12 h18 v12 h22 v-24 h14 v24 h30 v-16 h20 v16 h26 v-30 h16 v30 h20 v-20 h12 v20 h18 V30 h3 V6 h2 v24 h3 v40 h22 v-26 h18 v26 h16 v-18 h24 v18 h20 v-34 h14 v34 h28 v-14 h20 v14 h30 v-22 h18 v22 h40 V90Z"/><g fill="#F0A76F" opacity=".8">${Array.from({ length: 60 }, (_, k) => `<rect x="${(k * 37) % 590}" y="${62 + (k * 7) % 22}" width="2" height="2"/>`).join('')}</g><circle cx="301.5" cy="7" r="1.6" fill="#E2553A"/></svg>`;
+  world.appendChild(c);
+
+  $('sr').innerHTML = '<ol>' + items.map(it => `<li><strong>${it.stat} ${it.sub}.</strong> ${it.title}. ${it.p} (${it.t.join(', ')})</li>`).join('') + '</ol>';
+
+  // camera: progress 0..1 along the runway; scroll, drag, keys and buttons move it
+  let cam = 0, target = 0, mx = 0, last = performance.now();
+  const maxCam = END;
+  const clamp = v => Math.max(0, Math.min(maxCam, v));
+  addEventListener('wheel', e => { target = clamp(target + e.deltaY * 3.2); }, { passive: true });
+  let dy = null;
+  addEventListener('pointerdown', e => { if (e.target.closest('button,a')) return; dy = e.clientY; });
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; if (dy !== null) { target = clamp(target + (dy - e.clientY) * 8); dy = e.clientY; } });
+  addEventListener('pointerup', () => { dy = null; });
+  const nearest = () => stopsZ.reduce((b, z, i) => Math.abs(z + OFF - cam) < Math.abs(stopsZ[b] + OFF - cam) ? i : b, 0);
+  const goStop = i => { target = i >= items.length ? maxCam : clamp(i < 0 ? 0 : stopsZ[i] + OFF); };
+  $('next').onclick = () => { const n = target < stopsZ[0] + OFF - 50 ? 0 : nearest() + 1; goStop(n); };
+  $('prev').onclick = () => { const n = nearest() - (cam > stopsZ[nearest()] + OFF + 300 ? 0 : 1); goStop(n); };
+  addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('next').click(); } if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') $('prev').click(); });
+
+  function frame(now) {
+    const dt = Math.min(50, now - last); last = now;
+    cam += (target - cam) * (reduce ? 1 : 1 - Math.pow(0.02, dt / 1000));
+    const yaw = mx * 3, bank = (target - cam) * 0.004 + mx * 8;
+    world.style.transform = `translateZ(${cam}px) rotateY(${yaw}deg)`;
+    // signs fade in as they come close, out as they pass
+    items.forEach((it, i) => { const d = stopsZ[i] + 250 - cam; it.el.style.opacity = d < 300 ? Math.max(0, d / 300) : d > 4200 ? 0 : d > 3000 ? (4200 - d) / 1200 : 1; });
+    // take-off after the last stop
+    const lift = Math.max(0, (cam - (stopsZ[2] + 1400)) / (maxCam - stopsZ[2] - 1400));
+    plane.style.transform = `translateX(${mx * 40}px) translateY(${-lift * 46}vh) scale(${1 - lift * 0.65}) rotate(${bank}deg)`;
+    plane.style.opacity = String(1 - Math.max(0, lift - 0.85) * 6);
+    const n = nearest(), atStop = Math.abs(stopsZ[n] + OFF - cam) < 700;
+    const capEl = $('cap'); const it = items[n];
+    capEl.style.opacity = atStop && lift < 0.2 ? 1 : 0;
+    if (capEl.dataset.n !== String(n)) { capEl.dataset.n = n; capEl.innerHTML = `<div class="k">${it.k}</div><h2 class="d">${it.title}</h2><p>${it.p}</p>`; }
+    $('stop').innerHTML = lift > 0.3 ? '<b>Take-off.</b> That\u2019s the highlights.' : atStop ? `Stop <b>${n + 1}</b> of 3 · ${items[n].k}` : 'Taxiing\u2026';
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+<div class="grain"></div>
+</body>
+</html>

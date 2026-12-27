@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highlights · Orbit</title>
+<meta name="claude:search" content="Concept for a portfolio Highlights section: a dot-matrix globe with three highlight cards orbiting it on a tilted ring in 3D. Drag or use the arrows to spin the ring; the card that comes to the front opens its details, and a small plane flies the ring ahead of it, turning round when you spin back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--cobalt:#1b2a8f;--navy:#0f1440;--deep:#070a24;--orange:#F0A76F;--red:#E2553A;--cream:#EFE9DC;--ink:#151a4a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--cream);font:16px/1.5 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;touch-action:none}
+.d{font-family:'Anybody','Helvetica Neue',Arial,sans-serif;font-stretch:125%;font-weight:820;letter-spacing:-.025em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bg{position:fixed;inset:0;background:radial-gradient(70% 60% at 58% 52%,#1d2b8c 0%,#0f1440 55%,#070a24 100%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
+canvas.drag{cursor:grabbing}
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:9;opacity:.22;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.card{position:fixed;left:0;top:0;width:var(--cw);aspect-ratio:1/1.08;padding:16px 16px 18px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:8px 10px 0 rgba(0,0,0,.35);transform-origin:50% 50%;cursor:pointer;outline:none;will-change:transform}
+.card.c0{background:var(--cobalt)}.card.c1{background:var(--orange);color:#0b0f33}.card.c2{background:var(--red)}
+.card .k{font-size:clamp(11px,calc(var(--cw) * .06),13px);font-weight:800;letter-spacing:.02em}
+.card .s{font-size:calc(var(--cw) * .3);line-height:.85;filter:url(#print)}
+.card .l{font-size:clamp(11px,calc(var(--cw) * .065),14px);font-weight:700;margin-top:6px}
+.card:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+.plane{position:fixed;left:0;top:0;width:46px;pointer-events:none;filter:url(#print) drop-shadow(0 0 8px rgba(240,167,111,.5));z-index:50}
+.hud{position:fixed;z-index:60;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:18px clamp(16px,3vw,40px)}
+.hud a{color:var(--cream);text-decoration:none;font-weight:700;font-size:15px}
+.title{position:fixed;z-index:60;left:clamp(16px,3vw,40px);top:58px}
+.title h1{margin:0;font-size:clamp(30px,3.6vw,52px);line-height:1;filter:url(#print)}
+.title p{margin:6px 0 0;opacity:.82}
+.info{position:fixed;z-index:60;left:clamp(16px,3vw,40px);bottom:clamp(20px,6vh,64px);width:min(420px,calc(100vw - 32px));transition:opacity .25s}
+.info .k{font-weight:800;font-size:14px;color:var(--orange)}
+.info h2{margin:6px 0 8px;font-size:clamp(26px,2.8vw,40px);line-height:1.05}
+.info p{margin:0;opacity:.9}
+.info .t{margin-top:10px;font-size:14px;font-weight:800;opacity:.85}
+.info .t span:not(:last-child)::after{content:'·';margin:0 8px;color:var(--orange)}
+.row{display:flex;gap:10px;margin-top:16px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 18px;border-radius:999px;font:inherit;font-weight:700;font-size:15px;text-decoration:none;border:0;cursor:pointer}
+.btn.a{background:var(--cream);color:var(--deep)}.btn.b{background:rgba(239,233,220,.15);color:var(--cream);padding:0}
+.btn[aria-disabled="true"]{opacity:.55;cursor:default}
+.btn:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.hint{position:fixed;z-index:60;right:clamp(16px,3vw,40px);bottom:22px;font-size:13px;font-weight:700;opacity:.7}
+@media (max-width:760px){.info{bottom:16px}.info p{font-size:15px}.hint{display:none}.title p{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="print"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<div class="bg"></div>
+<canvas id="cv" aria-hidden="true"></canvas>
+<svg class="plane" id="plane" viewBox="0 0 64 28" aria-hidden="true"><path d="M2 15 C8 12 40 11 52 11 C58 11 62 13 62 15 C62 17 58 18 52 18 L22 18 L12 26 L7 26 L12 18 L6 18 L2 23 L0 23 L2 16 Z M30 11 L22 2 L27 2 L40 11 Z" fill="#EFE9DC"/><circle cx="25" cy="3.5" r="2.2" fill="#E2553A"/></svg>
+<header class="hud"><a href="#">Ye Zheng</a><a href="#">Work</a></header>
+<div class="title"><h1 class="d">Highlights</h1><p>Three things in orbit around Toronto. Drag to spin.</p></div>
+<section class="info" id="info" aria-live="polite"></section>
+<p class="hint">Drag, scroll or use ← → to spin</p>
+<script>
+{
+  const DOTS = [[-70,-55],[-73,-52],[-75,-49],[-70,-49],[-72,-46],[-68,-46],[170,-46],[-69,-43],[-65,-43],[173,-43],[-70,-40],[-66,-40],[-63,-40],[176,-40],[-71,-37],[-67,-37],[-64,-37],[-60,-37],[143,-37],[147,-37],[-71,-34],[-68,-34],[-64,-34],[-61,-34],[-57,-34],[19,-34],[117,-34],[138,-34],[142,-34],[146,-34],[149,-34],[-72,-31],[-68,-31],[-65,-31],[-61,-31],[-58,-31],[-54,-31],[19,-31],[23,-31],[26,-31],[30,-31],[117,-31],[121,-31],[124,-31],[128,-31],[131,-31],[135,-31],[138,-31],[142,-31],[145,-31],[149,-31],[152,-31],[-68,-28],[-64,-28],[-61,-28],[-58,-28],[-54,-28],[-51,-28],[17,-28],[20,-28],[24,-28],[27,-28],[31,-28],[116,-28],[119,-28],[122,-28],[126,-28],[129,-28],[133,-28],[136,-28],[139,-28],[143,-28],[146,-28],[150,-28],[153,-28],[-67,-25],[-64,-25],[-61,-25],[-58,-25],[-54,-25],[-51,-25],[15,-25],[19,-25],[22,-25],[25,-25],[29,-25],[32,-25],[45,-25],[115,-25],[118,-25],[121,-25],[125,-25],[128,-25],[131,-25],[134,-25],[138,-25],[141,-25],[144,-25],[148,-25],[151,-25],[-70,-22],[-67,-22],[-64,-22],[-60,-22],[-57,-22],[-54,-22],[-51,-22],[-47,-22],[-44,-22],[17,-22],[21,-22],[24,-22],[27,-22],[30,-22],[34,-22],[46,-22],[118,-22],[121,-22],[124,-22],[127,-22],[131,-22],[134,-22],[137,-22],[140,-22],[144,-22],[147,-22],[166,-22],[-69,-19],[-66,-19],[-63,-19],[-59,-19],[-56,-19],[-53,-19],[-50,-19],[-47,-19],[-44,-19],[-40,-19],[14,-19],[17,-19],[20,-19],[23,-19],[26,-19],[29,-19],[33,-19],[45,-19],[48,-19],[125,-19],[128,-19],[131,-19],[134,-19],[137,-19],[140,-19],[144,-19],[-74,-16],[-71,-16],[-68,-16],[-65,-16],[-61,-16],[-58,-16],[-55,-16],[-52,-16],[-49,-16],[-46,-16],[-43,-16],[-40,-16],[13,-16],[17,-16],[20,-16],[23,-16],[26,-16],[29,-16],[32,-16],[35,-16],[38,-16],[48,-16],[126,-16],[129,-16],[132,-16],[135,-16],[141,-16],[145,-16],[-75,-13],[-72,-13],[-69,-13],[-66,-13],[-63,-13],[-60,-13],[-57,-13],[-54,-13],[-51,-13],[-48,-13],[-45,-13],[-41,-13],[14,-13],[17,-13],[20,-13],[23,-13],[26,-13],[29,-13],[32,-13],[36,-13],[39,-13],[131,-13],[134,-13],[143,-13],[-76,-10],[-73,-10],[-70,-10],[-67,-10],[-64,-10],[-61,-10],[-58,-10],[-55,-10],[-52,-10],[-49,-10],[-46,-10],[-43,-10],[-40,-10],[-37,-10],[15,-10],[18,-10],[21,-10],[24,-10],[27,-10],[30,-10],[33,-10],[36,-10],[39,-10],[149,-10],[-77,-7],[-74,-7],[-71,-7],[-68,-7],[-65,-7],[-62,-7],[-59,-7],[-56,-7],[-53,-7],[-50,-7],[-47,-7],[-44,-7],[-41,-7],[-38,-7],[-35,-7],[13,-7],[16,-7],[19,-7],[23,-7],[26,-7],[29,-7],[32,-7],[35,-7],[38,-7],[107,-7],[110,-7],[140,-7],[143,-7],[146,-7],[-81,-4],[-78,-4],[-75,-4],[-72,-4],[-69,-4],[-66,-4],[-63,-4],[-60,-4],[-57,-4],[-54,-4],[-51,-4],[-48,-4],[-45,-4],[-42,-4],[-39,-4],[12,-4],[15,-4],[18,-4],[21,-4],[24,-4],[28,-4],[31,-4],[34,-4],[37,-4],[40,-4],[103,-4],[106,-4],[136,-4],[139,-4],[142,-4],[-78,-1],[-75,-1],[-72,-1],[-69,-1],[-66,-1],[-63,-1],[-60,-1],[-57,-1],[-54,-1],[-51,-1],[-48,-1],[9,-1],[12,-1],[15,-1],[18,-1],[21,-1],[24,-1],[27,-1],[30,-1],[33,-1],[36,-1],[39,-1],[102,-1],[111,-1],[114,-1],[117,-1],[120,-1],[123,-1],[132,-1],[-78,2],[-75,2],[-72,2],[-69,2],[-66,2],[-63,2],[-60,2],[-57,2],[-54,2],[-51,2],[12,2],[15,2],[18,2],[21,2],[24,2],[27,2],[30,2],[33,2],[36,2],[39,2],[42,2],[45,2],[99,2],[114,2],[117,2],[-75,5],[-72,5],[-69,5],[-66,5],[-63,5],[-60,5],[-57,5],[-54,5],[-8,5],[-2,5],[7,5],[10,5],[13,5],[16,5],[19,5],[22,5],[25,5],[28,5],[31,5],[34,5],[37,5],[40,5],[43,5],[46,5],[97,5],[103,5],[115,5],[118,5],[-77,8],[-74,8],[-71,8],[-68,8],[-65,8],[-62,8],[-10,8],[-7,8],[-4,8],[-1,8],[2,8],[5,8],[8,8],[11,8],[14,8],[17,8],[20,8],[23,8],[26,8],[29,8],[32,8],[35,8],[38,8],[41,8],[44,8],[47,8],[78,8],[81,8],[123,8],[126,8],[-85,11],[-73,11],[-70,11],[-15,11],[-12,11],[-9,11],[-6,11],[-3,11],[0,11],[3,11],[6,11],[9,11],[13,11],[16,11],[19,11],[22,11],[25,11],[28,11],[31,11],[34,11],[37,11],[40,11],[43,11],[49,11],[77,11],[80,11],[104,11],[107,11],[120,11],[123,11],[-90,14],[-87,14],[-84,14],[-16,14],[-13,14],[-10,14],[-7,14],[-4,14],[-1,14],[2,14],[6,14],[9,14],[12,14],[15,14],[18,14],[21,14],[24,14],[27,14],[30,14],[33,14],[36,14],[40,14],[46,14],[77,14],[80,14],[98,14],[101,14],[104,14],[108,14],[123,14],[-98,17],[-95,17],[-92,17],[-89,17],[-14,17],[-11,17],[-7,17],[-4,17],[-1,17],[2,17],[5,17],[8,17],[11,17],[14,17],[18,17],[21,17],[24,17],[27,17],[30,17],[33,17],[36,17],[43,17],[46,17],[49,17],[52,17],[74,17],[77,17],[80,17],[96,17],[99,17],[102,17],[105,17],[121,17],[-103,20],[-100,20],[-97,20],[-75,20],[-14,20],[-11,20],[-8,20],[-4,20],[-1,20],[2,20],[5,20],[8,20],[12,20],[15,20],[18,20],[21,20],[24,20],[28,20],[31,20],[34,20],[43,20],[47,20],[50,20],[53,20],[56,20],[75,20],[79,20],[82,20],[85,20],[95,20],[98,20],[101,20],[104,20],[111,20],[-105,23],[-102,23],[-99,23],[-82,23],[-14,23],[-11,23],[-7,23],[-4,23],[-1,23],[3,23],[6,23],[9,23],[12,23],[16,23],[19,23],[22,23],[25,23],[29,23],[32,23],[35,23],[42,23],[45,23],[48,23],[51,23],[55,23],[58,23],[71,23],[74,23],[77,23],[81,23],[84,23],[87,23],[91,23],[94,23],[97,23],[100,23],[104,23],[107,23],[110,23],[113,23],[-107,26],[-103,26],[-100,26],[-13,26],[-10,26],[-6,26],[-3,26],[0,26],[4,26],[7,26],[10,26],[14,26],[17,26],[20,26],[24,26],[27,26],[30,26],[34,26],[37,26],[40,26],[44,26],[47,26],[60,26],[64,26],[67,26],[70,26],[74,26],[77,26],[80,26],[84,26],[87,26],[90,26],[94,26],[97,26],[100,26],[104,26],[107,26],[110,26],[114,26],[117,26],[-111,29],[-108,29],[-105,29],[-101,29],[-98,29],[-8,29],[-5,29],[-2,29],[2,29],[5,29],[9,29],[12,29],[16,29],[19,29],[22,29],[26,29],[29,29],[36,29],[40,29],[43,29],[46,29],[53,29],[57,29],[60,29],[64,29],[67,29],[70,29],[74,29],[77,29],[81,29],[84,29],[88,29],[91,29],[94,29],[98,29],[101,29],[105,29],[108,29],[112,29],[115,29],[118,29],[122,29],[-116,32],[-113,32],[-109,32],[-106,32],[-102,32],[-99,32],[-95,32],[-92,32],[-88,32],[-84,32],[-81,32],[-7,32],[-3,32],[0,32],[4,32],[7,32],[11,32],[15,32],[22,32],[36,32],[39,32],[43,32],[46,32],[50,32],[53,32],[57,32],[61,32],[64,32],[68,32],[71,32],[75,32],[78,32],[82,32],[85,32],[89,32],[92,32],[96,32],[99,32],[103,32],[107,32],[110,32],[114,32],[117,32],[121,32],[131,32],[-118,35],[-114,35],[-110,35],[-107,35],[-103,35],[-99,35],[-96,35],[-92,35],[-88,35],[-85,35],[-81,35],[-77,35],[-4,35],[-1,35],[3,35],[7,35],[10,35],[25,35],[32,35],[36,35],[40,35],[43,35],[47,35],[51,35],[54,35],[58,35],[62,35],[65,35],[69,35],[73,35],[76,35],[80,35],[84,35],[87,35],[91,35],[95,35],[98,35],[102,35],[106,35],[109,35],[113,35],[117,35],[128,35],[135,35],[139,35],[-119,38],[-115,38],[-111,38],[-108,38],[-104,38],[-100,38],[-96,38],[-92,38],[-89,38],[-85,38],[-81,38],[-77,38],[-9,38],[-5,38],[-1,38],[14,38],[22,38],[29,38],[33,38],[37,38],[41,38],[45,38],[48,38],[56,38],[60,38],[64,38],[67,38],[71,38],[75,38],[79,38],[83,38],[86,38],[90,38],[94,38],[98,38],[102,38],[106,38],[109,38],[113,38],[117,38],[128,38],[140,38],[-120,41],[-116,41],[-112,41],[-108,41],[-104,41],[-100,41],[-97,41],[-93,41],[-89,41],[-85,41],[-81,41],[-77,41],[-73,41],[-5,41],[-1,41],[15,41],[23,41],[27,41],[31,41],[35,41],[43,41],[47,41],[59,41],[62,41],[66,41],[70,41],[74,41],[78,41],[82,41],[86,41],[90,41],[94,41],[98,41],[102,41],[106,41],[110,41],[114,41],[118,41],[122,41],[126,41],[-122,44],[-117,44],[-113,44],[-109,44],[-105,44],[-101,44],[-97,44],[-92,44],[-88,44],[-84,44],[-80,44],[-76,44],[-72,44],[-1,44],[4,44],[8,44],[12,44],[16,44],[20,44],[24,44],[29,44],[41,44],[45,44],[54,44],[58,44],[62,44],[66,44],[70,44],[74,44],[79,44],[83,44],[87,44],[91,44],[95,44],[99,44],[104,44],[108,44],[112,44],[116,44],[120,44],[124,44],[129,44],[133,44],[145,44],[-123,47],[-118,47],[-114,47],[-110,47],[-105,47],[-101,47],[-96,47],[-92,47],[-88,47],[-83,47],[-79,47],[-74,47],[-70,47],[-66,47],[0,47],[5,47],[9,47],[14,47],[18,47],[22,47],[27,47],[31,47],[36,47],[40,47],[44,47],[49,47],[53,47],[58,47],[62,47],[66,47],[71,47],[75,47],[80,47],[84,47],[88,47],[93,47],[97,47],[102,47],[106,47],[110,47],[115,47],[119,47],[124,47],[128,47],[132,47],[137,47],[-124,50],[-119,50],[-115,50],[-110,50],[-105,50],[-101,50],[-96,50],[-91,50],[-87,50],[-82,50],[-77,50],[-73,50],[-68,50],[2,50],[7,50],[11,50],[16,50],[21,50],[25,50],[30,50],[35,50],[39,50],[44,50],[49,50],[53,50],[58,50],[63,50],[67,50],[72,50],[77,50],[81,50],[86,50],[91,50],[95,50],[100,50],[105,50],[109,50],[114,50],[119,50],[123,50],[128,50],[133,50],[137,50],[-125,53],[-120,53],[-115,53],[-110,53],[-105,53],[-100,53],[-95,53],[-90,53],[-85,53],[-75,53],[-70,53],[-65,53],[-60,53],[-1,53],[9,53],[14,53],[19,53],[24,53],[29,53],[34,53],[39,53],[44,53],[49,53],[54,53],[59,53],[64,53],[69,53],[74,53],[79,53],[84,53],[89,53],[94,53],[99,53],[104,53],[109,53],[114,53],[119,53],[124,53],[129,53],[134,53],[139,53],[-159,56],[-132,56],[-126,56],[-121,56],[-116,56],[-110,56],[-105,56],[-100,56],[-94,56],[-89,56],[-73,56],[-67,56],[-62,56],[13,56],[24,56],[29,56],[35,56],[40,56],[45,56],[51,56],[56,56],[61,56],[67,56],[72,56],[78,56],[83,56],[88,56],[94,56],[99,56],[104,56],[110,56],[115,56],[120,56],[126,56],[131,56],[137,56],[158,56],[-157,59],[-133,59],[-128,59],[-122,59],[-116,59],[-110,59],[-104,59],[-98,59],[-75,59],[-69,59],[-64,59],[6,59],[12,59],[24,59],[30,59],[36,59],[41,59],[47,59],[53,59],[59,59],[65,59],[70,59],[76,59],[82,59],[88,59],[94,59],[100,59],[105,59],[111,59],[117,59],[123,59],[129,59],[135,59],[140,59],[152,59],[-161,62],[-154,62],[-148,62],[-142,62],[-135,62],[-129,62],[-122,62],[-116,62],[-110,62],[-103,62],[-97,62],[-78,62],[-46,62],[5,62],[12,62],[24,62],[31,62],[37,62],[44,62],[50,62],[56,62],[63,62],[69,62],[76,62],[82,62],[88,62],[95,62],[101,62],[108,62],[114,62],[120,62],[127,62],[133,62],[140,62],[146,62],[152,62],[159,62],[165,62],[171,62],[-180,65],[-173,65],[-166,65],[-159,65],[-152,65],[-145,65],[-137,65],[-130,65],[-123,65],[-116,65],[-109,65],[-102,65],[-95,65],[-88,65],[-74,65],[-52,65],[-45,65],[-17,65],[12,65],[19,65],[26,65],[33,65],[47,65],[54,65],[61,65],[68,65],[76,65],[83,65],[90,65],[97,65],[104,65],[111,65],[118,65],[125,65],[132,65],[139,65],[147,65],[154,65],[161,65],[168,65],[175,65],[-180,68],[-164,68],[-156,68],[-148,68],[-140,68],[-132,68],[-124,68],[-116,68],[-108,68],[-92,68],[-84,68],[-76,68],[-68,68],[-52,68],[-44,68],[-36,68],[20,68],[28,68],[36,68],[44,68],[52,68],[60,68],[68,68],[76,68],[84,68],[92,68],[100,68],[108,68],[116,68],[124,68],[132,68],[140,68],[148,68],[156,68],[164,68],[172,68],[-115,71],[-106,71],[-88,71],[-79,71],[-51,71],[-42,71],[-33,71],[-23,71],[69,71],[78,71],[87,71],[96,71],[106,71],[115,71],[124,71],[133,71],[143,71],[152,71],[179,71],[-120,74],[-50,74],[-40,74],[-30,74],[90,74],[100,74],[110,74],[-120,77],[-80,77],[-70,77],[-60,77],[-50,77],[-40,77],[-30,77],[-20,77],[-90,80],[-80,80],[-60,80],[-50,80],[-40,80],[-30,80],[-20,80],[20,80]];
+  const STOPS = [[119.97,31.81],[-89.22,37.73],[-74,40.71],[121.47,31.23],[-79.38,43.65]];
+  const items = [
+    { k: 'AI agent · BMO', s: '3×', l: 'faster campaign reviews', title: 'An AI agent that reviews campaigns', p: 'Rolled out to a five-person marketing team. Each review went from about 30 minutes to 5–10.', t: ['LLM agent', 'Workflow automation', 'Rollout'], href: '#case-review-agent' },
+    { k: 'AI agent · Freelance', s: '20<span style="font-size:.5em"> min</span>', l: 'Google Ads audits', title: 'An AI agent for Google Ads audits', p: 'Runs on an MCP server I built. I use it for client account reviews.', t: ['MCP server', 'AI agent', 'Google Ads'], href: '' },
+    { k: 'Hackathon · 2nd place', s: '2nd', l: 'place, bank hackathon', title: 'Investing, explained for first-timers', p: 'A product concept that turns bank data into plain-language guidance for new investors.', t: ['Product concept', 'Fintech', 'Pitch'], href: '' },
+  ];
+  const $ = id => document.getElementById(id);
+  const cv = $('cv'), ctx = cv.getContext('2d'), plane = $('plane'), info = $('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N = items.length, STEP = Math.PI * 2 / N, TILT = 0.32, PHI0 = 0.38;
+  const cards = items.map((it, i) => {
+    const el = document.createElement('div');
+    el.className = `card c${i}`; el.tabIndex = 0; el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', `${it.k}: ${it.l}. ${it.title}`);
+    el.innerHTML = `<div class="k">${it.k}</div><div><div class="s d">${it.s}</div><div class="l">${it.l}</div></div>`;
+    document.body.appendChild(el);
+    el.addEventListener('click', () => { if (front === i) { if (it.href) location.hash = it.href; } else goTo(i); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') el.click(); });
+    el.addEventListener('focus', () => goTo(i));
+    return el;
+  });
+  let W, H, dpr, R, cx, cy, ring, cw;
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const narrow = W < 760;
+    R = Math.min(W * (narrow ? 0.3 : 0.17), H * (narrow ? 0.2 : 0.27));
+    cx = narrow ? W / 2 : W * 0.6; cy = narrow ? H * 0.36 : H * 0.44;
+    ring = R * (narrow ? 1.5 : 1.75); cw = Math.max(140, Math.min(narrow ? W * 0.46 : 230, narrow ? W * 0.46 : R * 1.05));
+    document.documentElement.style.setProperty('--cw', cw + 'px');
+  }
+  // angle: ring rotation; item i sits at a = angle + i*STEP; the front is a = PI/2 (towards the viewer)
+  let angle = Math.PI / 2, target = angle, front = 0, vel = 0;
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  function ringPoint(a) {
+    const x = Math.cos(a) * ring, z0 = Math.sin(a) * ring; // z0 > 0 is towards the viewer
+    return { x: cx + x, y: cy + z0 * 0.34, z: z0 };
+  }
+  function goTo(i) { const cur = angle + i * STEP; target = angle + wrap(Math.PI / 2 - cur); }
+  function step(dir) { goTo((front + dir + N) % N); }
+  function render(dt) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const lam0 = -(angle - Math.PI / 2) * 0.9 + 1.4; // globe turns with the ring
+    // back half of the ring
+    drawRing(false);
+    // globe
+    ctx.fillStyle = 'rgba(240,167,111,.08)'; ctx.beginPath(); ctx.arc(cx, cy, R * 1.07, 0, 7); ctx.fill();
+    ctx.fillStyle = '#16237a'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+    const sp = Math.sin(PHI0), cp = Math.cos(PHI0), s0 = R * 0.028;
+    ctx.fillStyle = '#d9d2c3';
+    for (const [lon, lat] of DOTS) {
+      const l = lon * Math.PI / 180 - lam0, p = lat * Math.PI / 180;
+      const cosc = sp * Math.sin(p) + cp * Math.cos(p) * Math.cos(l);
+      if (cosc <= 0) continue;
+      const x = Math.cos(p) * Math.sin(l), y = cp * Math.sin(p) - sp * Math.cos(p) * Math.cos(l);
+      const s = s0 * (0.35 + 0.65 * cosc);
+      ctx.globalAlpha = 0.45 + 0.45 * cosc;
+      ctx.fillRect(cx + x * R - s / 2, cy - y * R - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1;
+    STOPS.forEach(([lon, lat], i) => {
+      const l = lon * Math.PI / 180 - lam0, p = lat * Math.PI / 180;
+      const cosc = sp * Math.sin(p) + cp * Math.cos(p) * Math.cos(l); if (cosc <= 0) return;
+      const x = Math.cos(p) * Math.sin(l), y = cp * Math.sin(p) - sp * Math.cos(p) * Math.cos(l);
+      const s = i === 4 ? 12 : 8; ctx.fillStyle = i === 4 ? '#E2553A' : '#F0A76F';
+      ctx.fillRect(cx + x * R - s / 2, cy - y * R - s / 2, s, s);
+    });
+    drawRing(true);
+    // cards
+    items.forEach((it, i) => {
+      const a = angle + i * STEP, P = ringPoint(a), depth = (P.z / ring + 1) / 2; // 0 back … 1 front
+      const sc = 0.55 + 0.55 * depth, el = cards[i];
+      const behind = P.z < 0 && Math.abs(P.x - cx) < R * 0.9;
+      el.style.transform = `translate(${P.x - cw / 2}px,${P.y - cw * 0.54}px) scale(${sc}) rotateY(${-Math.cos(a) * 28}deg)`;
+      el.style.zIndex = String(Math.round(depth * 40));
+      el.style.opacity = String(behind ? 0.18 : 0.35 + 0.65 * depth);
+      el.style.filter = depth > 0.92 ? 'none' : `brightness(${0.55 + 0.45 * depth})`;
+    });
+    // plane: flies the ring just ahead of the front card, facing the way the ring turns
+    const dir = vel < -0.0005 ? -1 : vel > 0.0005 ? 1 : planeFace;
+    planeFace = dir;
+    const pa = Math.PI / 2 + 0.55 * planeFace * -1, P = ringPoint(pa);
+    const bob = reduce ? 0 : Math.sin(performance.now() / 500) * 4;
+    plane.style.transform = `translate(${P.x - 23}px,${P.y - cw * 0.62 - 24 + bob}px) scaleX(${-planeFace})`;
+  }
+  let planeFace = -1;
+  function drawRing(frontHalf) {
+    ctx.strokeStyle = 'rgba(239,233,220,.45)'; ctx.lineWidth = 2; ctx.setLineDash([2, 9]); ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let k = 0; k <= 80; k++) {
+      const a = (frontHalf ? 0 : Math.PI) + k / 80 * Math.PI, P = ringPoint(a);
+      k ? ctx.lineTo(P.x, P.y) : ctx.moveTo(P.x, P.y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  function updateFront() {
+    let best = 0, bd = 9;
+    items.forEach((_, i) => { const d = Math.abs(wrap(angle + i * STEP - Math.PI / 2)); if (d < bd) { bd = d; best = i; } });
+    if (best !== front || !info.innerHTML) {
+      front = best; const it = items[front];
+      info.innerHTML = `<div class="k">${it.k}</div><h2 class="d">${it.title}</h2><p>${it.p}</p><div class="t">${it.t.map(x => `<span>${x}</span>`).join('')}</div>
+        <div class="row">${it.href ? `<a class="btn a" href="${it.href}">Read the case study</a>` : `<span class="btn a" aria-disabled="true">Case study soon</span>`}
+        <button class="btn b" type="button" aria-label="Previous highlight" id="pv">←</button><button class="btn b" type="button" aria-label="Next highlight" id="nx">→</button></div>`;
+      $('pv').onclick = () => step(-1); $('nx').onclick = () => step(1);
+    }
+  }
+  // drag, wheel, keys
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, a: target }; cv.classList.add('drag'); cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!drag) return; target = drag.a - (e.clientX - drag.x) / (ring * 1.2); });
+  const end = () => { if (!drag) return; drag = null; cv.classList.remove('drag'); snap(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  let wl = 0;
+  addEventListener('wheel', e => { if (performance.now() < wl) return; step(Math.sign(e.deltaY || e.deltaX)); wl = performance.now() + 500; }, { passive: true });
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+  function snap() { let best = 0, bd = 9; items.forEach((_, i) => { const d = Math.abs(wrap(target + i * STEP - Math.PI / 2)); if (d < bd) { bd = d; best = i; } }); const cur = target + best * STEP; target += wrap(Math.PI / 2 - cur); }
+  let last = performance.now(), idle = 0;
+  function frame(now) {
+    const dt = Math.min(50, now - last); last = now;
+    const prev = angle;
+    angle += (target - angle) * (reduce ? 1 : 1 - Math.pow(0.003, dt / 1000));
+    vel = (angle - prev) / Math.max(1, dt);
+    updateFront(); render(dt);
+    requestAnimationFrame(frame);
+  }
+  addEventListener('resize', size); size(); goTo(0); angle = target; updateFront();
+  requestAnimationFrame(frame);
+}
+</script>
+<div class="grain"></div>
+</body>
+</html>
