@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highlights · shelf prototype</title>
+<meta name="claude:search" content="Prototype of a portfolio Highlights section: three project covers stand on a lit shelf in 3D, a small plane flies to whichever cover you point at and turns round when it has to go back. On a narrow window the shelf turns into a vertical stack of covers you flip through, with Details and Open buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--cobalt:#1b2a8f;--navy:#0f1440;--deep:#0b0f33;--orange:#F0A76F;--red:#E2553A;--cream:#EFE9DC;--ink:#151a4a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--navy);color:var(--cream);font:16px/1.55 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;overflow:hidden}
+.d{font-family:'Anybody','Helvetica Neue',Arial,sans-serif;font-stretch:125%;font-weight:820;letter-spacing:-.025em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="print" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="3" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.45" result="ga"/>
+    <feComposite in="d" in2="ga" operator="in"/>
+  </filter>
+</svg>
+
+<style>
+.room{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 80% at 50% 38%,#1c2a86 0%,var(--navy) 55%,var(--deep) 100%)}
+.room::after{content:'';position:absolute;inset:-50%;pointer-events:none;opacity:.22;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.top{position:absolute;z-index:5;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:baseline;padding:18px clamp(16px,3vw,40px)}
+.top a{color:var(--cream);text-decoration:none;font-weight:650;font-size:15px}
+.head{position:absolute;z-index:4;left:clamp(16px,3vw,40px);top:64px}
+.head h1{margin:0;font-size:clamp(30px,3.6vw,52px);line-height:1;filter:url(#print)}
+.head p{margin:8px 0 0;font-size:16px;opacity:.8;max-width:34ch}
+</style>
+<div class="room" id="room">
+  <header class="top"><a href="#">Ye Zheng</a><a href="#">Work</a></header>
+  <div class="head"><h1 class="d">Highlights</h1><p>Three things I built recently. Point at one.</p></div>
+
+  <style>
+  .scene{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 40%}
+  .shelf{position:absolute;height:14px;background:linear-gradient(#f4efe4,#d8d1c2);box-shadow:0 18px 30px rgba(0,0,0,.45),0 2px 0 rgba(255,255,255,.6) inset;border-radius:2px;transition:opacity .5s,transform .7s cubic-bezier(.2,.8,.2,1)}
+  .glow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(240,167,111,.22),transparent);pointer-events:none;transition:opacity .5s}
+  .cover{position:absolute;left:0;top:0;transform-origin:50% 100%;transition:transform .7s cubic-bezier(.2,.8,.2,1),filter .5s,opacity .5s;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+  .cover:focus-visible .art{outline:3px solid var(--orange);outline-offset:4px}
+  .art{position:absolute;inset:0;overflow:hidden;box-shadow:0 30px 40px -18px rgba(0,0,0,.6),6px 8px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;justify-content:space-between;padding:7% 7% 8%}
+  .art::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .c0 .art{background:var(--cobalt);color:var(--cream)}
+  .c1 .art{background:var(--orange);color:var(--deep)}
+  .c2 .art{background:var(--red);color:var(--cream)}
+  .art .meta{position:relative;display:flex;justify-content:space-between;font-weight:700;font-size:clamp(11px,1.15cqi,14px);letter-spacing:.02em}
+  .art .stat{position:relative;font-size:28cqi;line-height:.82;filter:url(#print)}
+  .art .lab{position:relative;font-weight:700;font-size:clamp(12px,4.2cqi,17px);margin-top:4%}
+  .art .term{position:relative;font-size:clamp(11px,3.6cqi,14px);font-weight:700;opacity:.85}
+  .art .stripe{position:absolute;left:0;right:0;height:22%;bottom:22%;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 9px);opacity:.12}
+  .art .sun{position:absolute;right:-12%;top:-10%;width:52%;aspect-ratio:1;border-radius:50%;background:currentColor;opacity:.12}
+  .cover{container-type:inline-size}
+  .cover.dim{filter:brightness(.72) saturate(.85)}
+  </style>
+  <div class="scene" id="scene" role="listbox" aria-label="Highlights">
+    <div class="glow" id="glow"></div>
+    <div class="shelf" id="shelf"></div>
+  </div>
+
+  <style>
+  .plane{position:absolute;z-index:6;left:0;top:0;width:46px;pointer-events:none;filter:url(#print) drop-shadow(0 0 7px rgba(240,167,111,.45))}
+  .trail{position:absolute;z-index:5;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .trail path{fill:none;stroke:var(--cream);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:.01 10;opacity:.55}
+  </style>
+  <svg class="trail" id="trail" aria-hidden="true"><path id="trailPath" d=""/></svg>
+  <svg class="plane" id="plane" viewBox="0 0 64 28" aria-hidden="true"><path d="M2 15 C8 12 40 11 52 11 C58 11 62 13 62 15 C62 17 58 18 52 18 L22 18 L12 26 L7 26 L12 18 L6 18 L2 23 L0 23 L2 16 Z M30 11 L22 2 L27 2 L40 11 Z" fill="#EFE9DC"/><circle cx="25" cy="3.5" r="2.2" fill="#E2553A"/></svg>
+
+  <style>
+  .cap{position:absolute;z-index:4;transition:opacity .35s}
+  .cap .terms{font-size:14px;font-weight:700;color:var(--orange)}
+  .cap .terms span:not(:last-child)::after{content:'·';margin:0 8px;color:var(--cream);opacity:.7}
+  .cap h2{margin:6px 0 6px;font-size:clamp(24px,2.6vw,36px);line-height:1.08}
+  .cap p{margin:0;max-width:52ch;opacity:.88}
+  .cap .row{display:flex;gap:10px;align-items:center;margin-top:16px}
+  .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;border:0}
+  .btn.open{background:var(--cream);color:var(--deep)}
+  .btn.open[aria-disabled="true"]{opacity:.55;cursor:default}
+  .btn.more{background:rgba(239,233,220,.14);color:var(--cream)}
+  .btn:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+  .cap .details{display:none}
+  .stack .cap .details.on{display:block}
+  .hint{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:18px;font-size:13px;font-weight:650;opacity:.65;letter-spacing:.02em}
+  /* stacked (narrow) layout: caption pinned to the bottom */
+  .stack .cap{left:16px;right:16px;bottom:18px}
+  .stack .cap p.desc{display:none}
+  .stack .cap .details p{display:block;margin-top:8px}
+  .stack .hint{display:none}
+  </style>
+  <section class="cap" id="cap" aria-live="polite"></section>
+  <p class="hint" id="hint">Point at a cover · click to open</p>
+</div>
+
+<script>
+{
+  const items = [
+    { meta: ['01', 'BMO · 2026'], stat: '3×', lab: 'faster campaign reviews', term: 'LLM agent', title: 'An AI campaign reviewer',
+      desc: 'Built on the team\u2019s own playbook, so it reviews the way they do. Live with a five-person team.',
+      terms: ['LLM agent', 'Knowledge grounding', 'Rollout'], href: '#case-review-agent' },
+    { meta: ['02', 'Freelance · 2026'], stat: '20<small style="font-size:.45em"> min</small>', lab: 'per Google Ads account audit', term: 'MCP server', title: 'Google Ads audits, minus the busywork',
+      desc: 'My own agent on an MCP server I built pulls every report into one pass.',
+      terms: ['MCP server', 'AI agent', 'Google Ads'], href: '' },
+    { meta: ['03', 'Hackathon · 2026'], stat: '2nd', lab: 'place at BMO InnoV8', term: 'Product concept', title: 'Investing, explained for first-timers',
+      desc: 'A product concept that turns bank data into plain-language guidance for new investors.',
+      terms: ['Product concept', 'Fintech', 'Pitch'], href: '' },
+  ];
+  const $ = id => document.getElementById(id);
+  const room = $('room'), scene = $('scene'), shelf = $('shelf'), glow = $('glow'), cap = $('cap');
+  const plane = $('plane'), trailPath = $('trailPath');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const covers = items.map((it, i) => {
+    const el = document.createElement('div');
+    el.className = `cover c${i}`; el.tabIndex = 0; el.setAttribute('role', 'option');
+    el.setAttribute('aria-label', `${it.title}: ${it.lab.replace(/<[^>]+>/g, '')}`);
+    el.innerHTML = `<div class="art"><span class="sun"></span><span class="stripe"></span>
+      <div class="meta"><span>${it.meta[0]}</span><span>${it.meta[1]}</span></div>
+      <div><div class="stat d">${it.stat}</div><div class="lab">${it.lab}</div></div>
+      <div class="term">${it.term}</div></div>`;
+    scene.appendChild(el);
+    el.addEventListener('pointerenter', e => { if (mode === 'shelf' && e.pointerType === 'mouse') setActive(i); });
+    el.addEventListener('focus', () => setActive(i));
+    el.addEventListener('click', () => { if (active !== i) setActive(i); else open(i); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') open(i); });
+    return el;
+  });
+
+  let mode = 'shelf', active = 0, detailsOn = false, W = 0, H = 0, size = 0, pos = [];
+  function open(i) { const h = items[i].href; if (h) location.hash = h; }
+
+  function layout() {
+    W = room.clientWidth; H = room.clientHeight;
+    const next = (W < 760 || W / H < 0.85) ? 'stack' : 'shelf';
+    if (next !== mode) { mode = next; room.classList.toggle('stack', mode === 'stack'); detailsOn = false; }
+    if (mode === 'shelf') {
+      size = Math.min(W * 0.24, H * 0.42, 380);
+      const gap = size * 0.16, total = size * 3 + gap * 2;
+      const x0 = (W - total) / 2, y0 = Math.max(200, H * 0.27);
+      pos = items.map((_, i) => ({ x: x0 + i * (size + gap), y: y0 }));
+      Object.assign(shelf.style, { left: (x0 - size * 0.2) + 'px', width: (total + size * 0.4) + 'px', top: (y0 + size) + 'px', opacity: 1 });
+      Object.assign(glow.style, { left: (W / 2 - total * 0.6) + 'px', width: (total * 1.2) + 'px', top: (y0 - size * 0.3) + 'px', height: (size * 1.6) + 'px', opacity: 1 });
+      Object.assign(cap.style, { left: x0 + 'px', right: 'auto', width: Math.min(total, 760) + 'px', top: (y0 + size + 44) + 'px', bottom: 'auto' });
+    } else {
+      size = Math.min(W * 0.84, H * 0.46, 520);
+      pos = items.map(() => ({ x: (W - size) / 2, y: H * 0.56 - size * 0.5 }));
+      shelf.style.opacity = 0; glow.style.opacity = 0;
+      Object.assign(cap.style, { left: '16px', right: '16px', width: 'auto', top: 'auto', bottom: '18px' });
+    }
+    covers.forEach(c => { c.style.width = c.style.height = size + 'px'; });
+    place(); caption(); planeTo(true);
+  }
+
+  function place() {
+    covers.forEach((c, i) => {
+      const p = pos[i];
+      let t, z = 10;
+      if (mode === 'shelf') {
+        const on = i === active;
+        const lean = on ? 0 : 7, ry = on ? 0 : (i < active ? 10 : -10);
+        t = `translate3d(${p.x}px,${p.y}px,${on ? 70 : 0}px) translateY(${on ? -16 : 0}px) rotateX(${lean}deg) rotateY(${ry}deg)`;
+        c.classList.toggle('dim', !on); c.style.opacity = 1; z = on ? 20 : 10;
+      } else {
+        const d = i - active; // 0 front, >0 behind (stacked above), <0 already flipped away
+        if (d < 0) t = `translate3d(${p.x}px,${p.y + size * 1.4}px,120px) rotateX(-20deg)`;
+        else if (d === 0) t = `translate3d(${p.x}px,${p.y}px,0px)`;
+        else t = `translate3d(${p.x}px,${p.y - size * 0.75 - (d - 1) * size * 0.22}px,${-d * 60}px) rotateX(52deg)`;
+        c.style.opacity = d < 0 ? 0 : 1; c.classList.toggle('dim', d > 0); z = 30 - d;
+      }
+      c.style.transform = t; c.style.zIndex = z;
+      c.setAttribute('aria-selected', String(i === active));
+    });
+  }
+
+  function caption() {
+    const it = items[active];
+    const openBtn = it.href ? `<a class="btn open" href="${it.href}">Open case study</a>` : `<span class="btn open" aria-disabled="true">Case study soon</span>`;
+    if (mode === 'shelf') {
+      cap.innerHTML = `<div class="terms">${it.terms.map(t => `<span>${t}</span>`).join('')}</div>
+        <h2 class="d">${it.title}</h2><p class="desc">${it.desc}</p><div class="row">${openBtn}</div>`;
+    } else {
+      cap.innerHTML = `<div class="terms">${it.terms.map(t => `<span>${t}</span>`).join('')}</div>
+        <h2 class="d">${it.title}</h2><div class="details${detailsOn ? ' on' : ''}"><p>${it.desc}</p></div>
+        <div class="row"><button class="btn more" type="button" id="more" aria-expanded="${detailsOn}">Details</button>${openBtn}</div>`;
+      $('more').addEventListener('click', () => { detailsOn = !detailsOn; caption(); });
+    }
+  }
+
+  function setActive(i) {
+    i = Math.max(0, Math.min(items.length - 1, i));
+    if (i === active) return;
+    active = i; place(); caption(); planeTo(false);
+  }
+
+  // The plane flies to the active cover; heading back left, it turns round.
+  const pl = { x: 0, y: 0, tx: 0, ty: 0, face: 1, path: [] };
+  function target() {
+    const p = pos[active];
+    return mode === 'shelf' ? { x: p.x + size * 0.5, y: p.y - 46 } : { x: p.x + size * (0.25 + 0.25 * active), y: p.y - 22 };
+  }
+  function planeTo(jump) {
+    const t = target(); pl.tx = t.x; pl.ty = t.y;
+    if (jump || reduce.matches) { pl.x = t.x; pl.y = t.y; pl.path = []; draw(); }
+  }
+  function draw() {
+    plane.style.transform = `translate(${pl.x - 23}px,${pl.y - 10}px) scaleX(${pl.face}) rotate(${(pl.ty - pl.y) * -0.06 * pl.face}deg)`;
+    trailPath.setAttribute('d', pl.path.length ? 'M' + pl.path.map(p => p.join(' ')).join(' L') : '');
+  }
+  let last = performance.now(), t0 = 0;
+  function tick(now) {
+    const dt = Math.min(48, now - last); last = now; t0 += dt;
+    const dx = pl.tx - pl.x, dy = pl.ty - pl.y;
+    if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+      if (Math.abs(dx) > 2) pl.face = dx < 0 ? -1 : 1;
+      const k = 1 - Math.pow(0.002, dt / 1000);
+      pl.x += dx * k; pl.y += dy * k - Math.sin(Math.min(1, Math.abs(dx) / 300) * Math.PI) * 0.6;
+      pl.path.push([pl.x.toFixed(1), pl.y.toFixed(1)]); if (pl.path.length > 60) pl.path.shift();
+    } else if (pl.path.length) pl.path.shift();
+    if (!reduce.matches) pl.y += Math.sin(t0 / 500) * 0.08;
+    draw(); requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // Stacked layout: wheel, swipe and arrow keys flip through the covers.
+  let acc = 0, lock = 0;
+  room.addEventListener('wheel', e => {
+    if (mode !== 'stack') return;
+    e.preventDefault();
+    if (performance.now() < lock) return;
+    acc += e.deltaY;
+    if (Math.abs(acc) > 60) { setActive(active + Math.sign(acc)); acc = 0; lock = performance.now() + 450; }
+  }, { passive: false });
+  let sy = null;
+  room.addEventListener('touchstart', e => { sy = e.touches[0].clientY; }, { passive: true });
+  room.addEventListener('touchend', e => {
+    if (sy === null || mode !== 'stack') return;
+    const d = sy - e.changedTouches[0].clientY; if (Math.abs(d) > 40) setActive(active + Math.sign(d)); sy = null;
+  });
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown'].includes(e.key)) { setActive(active + 1); covers[active].focus({ preventScroll: true }); }
+    if (['ArrowLeft', 'ArrowUp'].includes(e.key)) { setActive(active - 1); covers[active].focus({ preventScroll: true }); }
+  });
+
+  new ResizeObserver(layout).observe(room);
+  layout();
+}
+</script>
+</body>
+</html>
