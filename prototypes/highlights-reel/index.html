@@ -53,10 +53,21 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 .info{position:fixed;z-index:50;left:50%;transform:translateX(-50%);width:min(760px,calc(100vw - 32px));text-align:center;top:var(--it)}
 .info .k{font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
 .info h2{margin:10px 0 12px;font-size:clamp(26px,2.9vw,42px);line-height:1.05;filter:url(#print);text-wrap:balance;text-shadow:2px 2px 0 rgba(226,85,58,.65)}
-.info p{margin:0 auto;max-width:600px;opacity:.82;line-height:1.6;text-wrap:pretty}
+.info p{margin:0 auto;max-width:560px;opacity:.82;line-height:1.6;text-wrap:pretty}
+.info .short{font-size:17px;opacity:.9}
+.more{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(239,233,220,.35);background:none;color:var(--cream);font:inherit;font-weight:800;font-size:15px;cursor:pointer;transition:background .3s}
+.more:hover{background:rgba(239,233,220,.1)}.more:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.more span{font-size:18px;line-height:1;width:12px}
+.det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.16,1,.3,1),opacity .5s;opacity:0}
+.det>div{overflow:hidden;padding-top:0}
+.info.open .det{grid-template-rows:1fr;opacity:1}
+.stage,.dots,.info{transition:translate .7s cubic-bezier(.16,1,.3,1)}
+.stage{translate:0 calc(var(--lift,0px) * -1)}.dots,.info{translate:0 calc(var(--lift,0px) * -1)}
+.info.open .det>div{padding-top:16px}
+.det p{font-size:15px}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;margin-top:14px;font-weight:700;font-size:13px;letter-spacing:.02em;opacity:.95}
 .chips span:not(:last-child)::after{content:'·';margin:0 10px;color:var(--orange)}
-.row{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.row{display:flex;justify-content:center;gap:10px;margin-top:16px}
 .cta{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--cream);color:var(--deep);font-weight:800;font-size:15px;text-decoration:none}
 .cta[aria-disabled="true"]{opacity:.55}
 .dots{position:fixed;z-index:50;left:50%;transform:translateX(-50%);top:calc(var(--it) - 18px);display:flex;gap:8px}
@@ -235,13 +246,13 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
   const items = [
     { k: 'AI agent · BMO · Personalization', title: 'Campaign reviews, standardized by an agent',
       p: 'A Copilot agent that gives product owners one automated, consistent review of every personalization campaign. The entire personalization product owner team now uses it: reviews take 5–10 minutes instead of about 30.',
-      t: ['Copilot agent', 'Knowledge grounding', 'Review standard', 'Team rollout'], href: '#case-review-agent' },
+      t: ['Copilot agent', 'Knowledge grounding', 'Review standard', 'Team rollout'], href: '#case-review-agent', s: 'Every campaign gets the same review, in 5–10 minutes instead of 30.' },
     { k: 'AI agent · Freelance · Google Ads', title: 'Google Ads reviews that know the business',
       p: 'My own MCP server connects Google Ads to a Claude agent. Its skills hold each client\u2019s goals and rules, so every recurring review checks the account against what the business needs.',
-      t: ['MCP server', 'Claude skills', 'Google Ads API', 'Recurring reviews'], href: '' },
+      t: ['MCP server', 'Claude skills', 'Google Ads API', 'Recurring reviews'], href: '', s: 'Each client\u2019s goals and rules, built into every weekly review.' },
     { k: 'Hackathon · 2nd place', title: 'A client-facing agent that sets up money rules',
       p: 'Built at a bank hackathon: a customer-facing agent that combines the bank\u2019s own data with what the client asks for, and turns it into financial rules they can switch on.',
-      t: ['Client-facing agent', 'Internal data', 'Financial rules', 'Pitch'], href: '' },
+      t: ['Client-facing agent', 'Internal data', 'Financial rules', 'Pitch'], href: '', s: 'A client\u2019s goal plus the bank\u2019s data, turned into a rule they can switch on.' },
   ];
   // appear-at-N% keyframes, all fade out at the end of the 3 s loop
   let css = '';
@@ -257,7 +268,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
   let W, R, P, TH, cy;
   function size() {
     const vw = innerWidth, vh = innerHeight, narrow = vw < 760;
-    const infoH = narrow ? 350 : 350;
+    const infoH = narrow ? 270 : 260;
     W = Math.min(vw * (narrow ? 0.84 : 0.62), 1000, (vh - infoH - 90) / 0.625);
     R = W * 2; P = W * 1.45; TH = (W * 1.035) / R;
     cy = 74 + W * 0.3125 + (narrow ? 10 : 18);
@@ -343,9 +354,19 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
     document.querySelectorAll('#dots button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); });
     const words = it.title.split(' ').map((w, n) => `<span class="w" style="animation-delay:${120 + n * 55}ms">${w}</span>`).join(' ');
     const fd = d => reduce ? '' : ` style="animation-delay:${d}ms"`;
-    info.innerHTML = `<div class="k fade"${fd(40)}>${it.k}</div><h2 class="d">${words}</h2><p class="fade"${fd(360)}>${it.p}</p>
-      <div class="chips fade"${fd(480)}>${it.t.map(x => `<span>${x}</span>`).join('')}</div>
-      <div class="row fade"${fd(560)}>${it.href ? `<a class="cta" href="${it.href}">Read the case study</a>` : `<span class="cta" aria-disabled="true">Case study soon</span>`}</div>`;
+    info.classList.remove('open'); lift(false);
+    info.innerHTML = `<div class="k fade"${fd(40)}>${it.k}</div><h2 class="d">${words}</h2><p class="short fade"${fd(340)}>${it.s}</p>
+      <div class="row fade"${fd(440)}><button class="more" type="button" aria-expanded="false" aria-controls="det">Details <span aria-hidden="true">+</span></button>${it.href ? `<a class="cta" href="${it.href}">Case study</a>` : `<span class="cta" aria-disabled="true">Case study soon</span>`}</div>
+      <div class="det" id="det"><div><p>${it.p}</p><div class="chips">${it.t.map(x => `<span>${x}</span>`).join('')}</div></div></div>`;
+    const mb = info.querySelector('.more');
+    mb.onclick = () => { const o = info.classList.toggle('open'); mb.setAttribute('aria-expanded', o); mb.lastChild.textContent = o ? '−' : '+'; lift(o); };
+  }
+  function lift(open) {
+    const root = document.documentElement;
+    if (!open) { root.style.setProperty('--lift', '0px'); return; }
+    const inner = info.querySelector('.det>div'), extra = inner ? inner.scrollHeight + 16 : 0;
+    const bottom = info.getBoundingClientRect().bottom + parseFloat(getComputedStyle(root).getPropertyValue('--lift') || 0) + extra;
+    root.style.setProperty('--lift', Math.max(0, bottom - innerHeight + 24) + 'px');
   }
   function go(dir) {
     target = Math.round(target) + dir; lastDir = dir; everFlew = true; park = dir;
