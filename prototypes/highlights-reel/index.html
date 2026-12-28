@@ -16,9 +16,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(
 .stars{position:fixed;left:0;top:0;width:2px;height:2px;border-radius:50%;will-change:transform;pointer-events:none}
 .stars.b{width:3px;height:3px}
 .route{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;opacity:.35;will-change:transform}
-.glow{position:fixed;left:0;top:0;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(240,167,111,.16),rgba(240,167,111,0));mix-blend-mode:screen;will-change:transform;z-index:1}
 .panel::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");mix-blend-mode:multiply;opacity:.22}
-.panel::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(40% 50% at var(--hx,30%) var(--hy,20%),rgba(255,255,255,.16),rgba(255,255,255,0) 70%);opacity:var(--sh,0);transition:opacity .4s}
+.cursor{position:fixed;left:0;top:0;z-index:80;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:rgba(239,233,220,.92);color:var(--deep);font-weight:800;font-size:13px;letter-spacing:.04em;transform:scale(0);transition:transform .5s cubic-bezier(.16,1,.3,1),background .3s,width .4s,height .4s;will-change:left,top}
+.cursor.on{transform:scale(1)}.cursor.down{transform:scale(.85)}
+.cursor.side{background:var(--orange)}
+@media (hover:hover) and (pointer:fine){.stage{cursor:none}.stage.drag{cursor:none}}
+.w{display:inline-block;opacity:0;filter:blur(10px);transform:translateY(14px);animation:wIn .9s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes wIn{to{opacity:1;filter:none;transform:none}}
+.info .fade{opacity:0;transform:translateY(10px);animation:wIn .9s cubic-bezier(.16,1,.3,1) forwards}
 .trail{position:absolute;left:0;top:0;height:0;border-top:2px dotted rgba(239,233,220,.55);transform-origin:left;pointer-events:none}
 .grain{position:fixed;inset:-50%;pointer-events:none;z-index:90;opacity:.2;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 
@@ -57,7 +62,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 .dots{position:fixed;z-index:50;left:50%;transform:translateX(-50%);top:calc(var(--it) - 18px);display:flex;gap:8px}
 .dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:rgba(239,233,220,.3);cursor:pointer;transition:width .3s,background .3s}
 .dots button.on{width:26px;background:var(--orange)}
-.info.swap{animation:swap .45s ease}
+.info.swap{}
 @keyframes swap{0%{opacity:0;transform:translate(-50%,10px)}100%{opacity:1;transform:translate(-50%,0)}}
 
 /* ---------- scenes (looping stack demos, 3 s) ---------- */
@@ -136,7 +141,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 .s3 .on{left:3cqw;bottom:3cqw;background:var(--ink);color:var(--cream)}
 .s3 .w4{left:56cqw;top:47cqh;width:8cqw}
 
-@media (prefers-reduced-motion:reduce){.ap{animation:none;opacity:1}.mv,.flow,.spin,.bar,.strike{animation:none}.s1 .ghost{background:none;border:.3cqw dashed rgba(239,233,220,.4);opacity:1!important}
+@media (prefers-reduced-motion:reduce){.w,.info .fade{animation:none;opacity:1;filter:none;transform:none}.ap{animation:none;opacity:1}.mv,.flow,.spin,.bar,.strike{animation:none}.s1 .ghost{background:none;border:.3cqw dashed rgba(239,233,220,.4);opacity:1!important}
 }
 @media (max-width:760px){.pill.count{min-width:0}.info p{font-size:15px}.brand{display:none}}
 </style>
@@ -146,7 +151,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 <div class="bg"></div>
 <svg class="route" id="route" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 520 C 220 380, 420 120, 1020 90" fill="none" stroke="#EFE9DC" stroke-width="1.4" stroke-dasharray="2 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
 <div class="stars" id="st1"></div><div class="stars b" id="st2"></div>
-<div class="glow" id="glow"></div>
+<div class="cursor" id="cursor" aria-hidden="true"><span id="cursorTxt">Drag</span></div>
 <a class="brand" href="#">Ye Zheng</a>
 <nav class="top" aria-label="Highlights">
   <button class="pill" id="pv" type="button" aria-label="Previous highlight">‹</button>
@@ -264,73 +269,87 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
   }
   let cur = 0, target = 0, shown = -1, flight = null;
   const mod = (a, n) => ((a % n) + n) % n;
-  // pointer state (−1 … 1), eased
-  let mx = 0, my = 0, tmx = 0, tmy = 0, px = null, pface = 1, hover = -1, pointerIn = false, lx = 0, ly = 0;
-  addEventListener('pointermove', e => { tmx = e.clientX / innerWidth * 2 - 1; tmy = e.clientY / innerHeight * 2 - 1; lx = e.clientX; ly = e.clientY; pointerIn = true; });
-  document.addEventListener('pointerleave', () => { tmx = tmy = 0; pointerIn = false; });
-  panels.forEach((el, i) => { el.addEventListener('pointerenter', () => hover = i); el.addEventListener('pointerleave', () => { if (hover === i) hover = -1; }); });
-  // stars
+  let lastDir = 1, everFlew = false;
+  // stars drift slowly on their own
   const rnd = (a => () => (a = (a * 16807) % 2147483647) / 2147483647)(7);
   const stars = (n, a) => Array.from({ length: n }, () => `${Math.round(rnd() * 2000)}px ${Math.round(rnd() * 1200)}px 0 rgba(239,233,220,${(a * (0.4 + rnd() * 0.6)).toFixed(2)})`).join(',');
   $('st1').style.boxShadow = stars(140, .55); $('st2').style.boxShadow = stars(26, .8);
+  // cursor follower: a soft disc that trails the pointer over the reel
+  const cursorEl = $('cursor'), cursorTxt = $('cursorTxt');
+  let cx = 0, cy2 = 0, tcx = 0, tcy = 0, overStage = false;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  addEventListener('pointermove', e => {
+    tcx = e.clientX; tcy = e.clientY;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const panel = el && el.closest && el.closest('.panel');
+    overStage = !!(el && el.closest && el.closest('.stage'));
+    let label = 'Drag', side = false;
+    if (panel) { const i = panels.indexOf(panel), d = mod(i - cur + N / 2, N) - N / 2; if (Math.abs(d) > 0.5) { label = d > 0 ? 'Next' : 'Prev'; side = true; } }
+    if (cursorTxt.textContent !== label) cursorTxt.textContent = label;
+    cursorEl.classList.toggle('side', side);
+    cursorEl.classList.toggle('on', fine && overStage && !reduce);
+  });
+  document.addEventListener('pointerleave', () => cursorEl.classList.remove('on'));
+  addEventListener('pointerdown', () => cursorEl.classList.add('down'));
+  addEventListener('pointerup', () => cursorEl.classList.remove('down'));
+  // transition between projects: a timed ease, not a spring
+  let tween = null;
+  const easeIO = k => k < .5 ? 8 * k ** 4 : 1 - Math.pow(-2 * k + 2, 4) / 2; // easeInOutQuart
+  const easeOut = k => 1 - Math.pow(1 - k, 4);
+  // plane: parks above a corner of the front panel; on a switch it flies across in the travel direction, trail behind it
+  let park = -1, trailFade = 0, trailFrom = 0, trailTo = 0;
   function place(now) {
     const t = now / 1000;
     panels.forEach((el, i) => {
-      const d = mod(i - cur + N / 2, N) - N / 2; // -1.5 … 1.5
-      const w = Math.max(0, 1 - Math.abs(d)), still = reduce ? 0 : 1;
-      const breathe = Math.sin(t * 2 * Math.PI / 4.5) * 5 * w * still;
-      const tiltX = -my * 3.2 * w * still, tiltY = mx * 5 * w * still;
-      const lift = hover === i && Math.abs(d) > 0.5 ? 0.12 : 0;
-      el.style.transform = `translate3d(${-mx * 14 * still}px,${breathe}px,0) perspective(${P}px) translateZ(${R}px) rotateY(${-d * TH}rad) translateZ(${-R}px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+      const d = mod(i - cur + N / 2, N) - N / 2;
+      const a = Math.min(1, Math.abs(d));
+      el.style.transform = `perspective(${P}px) translateZ(${R}px) rotateY(${-d * TH}rad) translateZ(${-R}px) scale(${1 - a * 0.04})`;
       el.style.opacity = Math.abs(d) > 1.25 ? '0' : String(1 - Math.max(0, Math.abs(d) - 0.6) * 0.6);
-      el.style.filter = `brightness(${1 - Math.min(1, Math.abs(d)) * 0.55 + lift}) saturate(${1 - Math.min(1, Math.abs(d)) * 0.35})`;
+      el.style.filter = `brightness(${1 - a * 0.55}) saturate(${1 - a * 0.35})`;
       el.style.zIndex = String(10 - Math.round(Math.abs(d) * 3));
       el.querySelector('.scene').classList.toggle('paused', Math.abs(d) > 0.5);
-      if (w > 0.5) { // light follows the pointer across the front panel
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--hx', ((lx - r.left) / r.width * 100) + '%');
-        el.style.setProperty('--hy', ((ly - r.top) / r.height * 100) + '%');
-        el.style.setProperty('--sh', pointerIn && !reduce ? '1' : '0');
-      } else el.style.setProperty('--sh', '0');
     });
-    // background parallax
-    $('st1').style.transform = `translate(${-mx * 10}px,${-my * 6}px)`;
-    $('st2').style.transform = `translate(${-mx * 22}px,${-my * 12}px)`;
-    $('route').style.transform = `translate(${-mx * 16}px,${-my * 8}px)`;
-    $('glow').style.transform = `translate(${lx}px,${ly}px)`; $('glow').style.opacity = pointerIn && !reduce ? '1' : '0';
-    // plane: cruises along the front panel's top edge, drifting towards the pointer; flies across when switching
-    const H = W * 0.625, y0 = -H / 2 - 32, minX = -W / 2 + 10, maxX = W / 2 - 62;
-    let x, y = y0, rot = 0;
+    $('st1').style.transform = `translate(${-(t * 2.2) % 2000}px,0)`;
+    $('st2').style.transform = `translate(${-(t * 4) % 2000}px,0)`;
+    // cursor easing
+    cx += (tcx - cx) * 0.16; cy2 += (tcy - cy2) * 0.16;
+    cursorEl.style.left = cx + 'px'; cursorEl.style.top = cy2 + 'px';
+    // plane
+    const H = W * 0.625, y0 = -H / 2 - 34, L = -W / 2 + 8, Rr = W / 2 - 60;
+    let x, y = y0, ang = 0, face = park;
     if (flight) {
-      const k = Math.min(1, (now - flight.t0) / 900), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      x = flight.dir > 0 ? -W / 2 - 60 + e * (W + 120) : W / 2 + 60 - e * (W + 120);
-      y = y0 - Math.sin(k * Math.PI) * 40; pface = flight.dir; rot = Math.cos(k * Math.PI) * -8 * flight.dir;
-      px = Math.max(minX, Math.min(maxX, x));
+      const k = Math.min(1, (now - flight.t0) / 1300);
+      const from = flight.dir > 0 ? -W / 2 - 90 : W / 2 + 40, to = flight.dir > 0 ? Rr : L;
+      const pos = k2 => [from + (to - from) * easeIO(k2), y0 - Math.sin(k2 * Math.PI) * 46];
+      [x, y] = pos(k); const [x2, y2] = pos(Math.min(1, k + 0.02));
+      const th = (x2 === x && y2 === y) ? (flight.dir > 0 ? 0 : 180) : Math.atan2(y2 - y, x2 - x) * 180 / Math.PI;
+      ang = flight.dir > 0 ? th : th - 180; if (ang > 180) ang -= 360; if (ang < -180) ang += 360;
+      ang = Math.max(-14, Math.min(14, ang)); face = flight.dir;
+      trailFrom = flight.dir > 0 ? Math.max(-W / 2, from) : Math.min(W / 2, from + 52); trailTo = flight.dir > 0 ? x : x + 52; trailFade = 1;
     } else {
-      const want = pointerIn && !reduce ? Math.max(minX, Math.min(maxX, lx - innerWidth / 2 - 26)) : (px ?? minX + 20);
-      if (px === null) px = minX + 20;
-      const v = (want - px) * 0.06; px += v;
-      if (Math.abs(v) > 0.4) pface = Math.sign(v);
-      x = px; rot = Math.max(-6, Math.min(6, -v * 0.8));
+      x = park > 0 ? Rr : L;
+      if (!everFlew) { x = L; face = 1; }
+      y = y0 + (reduce ? 0 : Math.sin(t * 2 * Math.PI / 3) * 2.5);
+      trailFade = Math.max(0, trailFade - 0.02);
     }
-    const bob = reduce ? 0 : Math.sin(t * 2 * Math.PI / 2.2) * 3;
-    plane.style.transform = `translate(${x - mx * 14}px,${y + bob}px) scaleX(${pface}) rotate(${rot * pface}deg)`;
-    const tr = $('trail'), tx = -W / 2 - mx * 14, tw = Math.max(0, (pface > 0 ? x : x + 52) - (-W / 2 - mx * 14) - 6);
-    tr.style.transform = `translate(${tx}px,${y + 15 + bob}px)`; tr.style.width = tw + 'px';
+    plane.style.transform = `translate(${x}px,${y}px) rotate(${ang}deg) scaleX(${face})`;
+    const tr = $('trail'), lft = Math.min(trailFrom, trailTo), wdt = Math.abs(trailTo - trailFrom);
+    tr.style.transform = `translate(${lft}px,${y0 + 15}px)`; tr.style.width = wdt + 'px'; tr.style.opacity = String(trailFade * 0.9);
   }
-  let lastDir = 1, everFlew = false;
   function setInfo() {
     const i = mod(Math.round(cur), N);
     if (i === shown) return; shown = i; const it = items[i];
     count.textContent = innerWidth < 760 ? `0${i + 1} / 0${N}` : `Highlights · 0${i + 1} of 0${N}`;
     document.querySelectorAll('#dots button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); });
-    info.classList.remove('swap'); void info.offsetWidth; info.classList.add('swap');
-    info.innerHTML = `<div class="k">${it.k}</div><h2 class="d">${it.title}</h2><p>${it.p}</p>
-      <div class="chips">${it.t.map(x => `<span>${x}</span>`).join('')}</div>
-      <div class="row">${it.href ? `<a class="cta" href="${it.href}">Read the case study</a>` : `<span class="cta" aria-disabled="true">Case study soon</span>`}</div>`;
+    const words = it.title.split(' ').map((w, n) => `<span class="w" style="animation-delay:${120 + n * 55}ms">${w}</span>`).join(' ');
+    const fd = d => reduce ? '' : ` style="animation-delay:${d}ms"`;
+    info.innerHTML = `<div class="k fade"${fd(40)}>${it.k}</div><h2 class="d">${words}</h2><p class="fade"${fd(360)}>${it.p}</p>
+      <div class="chips fade"${fd(480)}>${it.t.map(x => `<span>${x}</span>`).join('')}</div>
+      <div class="row fade"${fd(560)}>${it.href ? `<a class="cta" href="${it.href}">Read the case study</a>` : `<span class="cta" aria-disabled="true">Case study soon</span>`}</div>`;
   }
   function go(dir) {
-    target += dir; lastDir = dir; everFlew = true;
+    target = Math.round(target) + dir; lastDir = dir; everFlew = true; park = dir;
+    tween = { from: cur, to: target, t0: performance.now(), dur: reduce ? 1 : 1100 };
     if (!reduce) flight = { t0: performance.now(), dir };
   }
   document.querySelectorAll('#dots button').forEach((b, k) => b.onclick = () => { const d = Math.round(mod(k - cur + N / 2, N) - N / 2); if (d) go(d); });
@@ -339,12 +358,12 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
   let wl = 0;
   addEventListener('wheel', e => { const v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(v) < 8 || performance.now() < wl) return; go(Math.sign(v)); wl = performance.now() + 650; }, { passive: true });
   let drag = null;
-  stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, moved: false, start: target }; stage.classList.add('drag'); });
-  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) drag.moved = true; target = drag.start - dx / (W * 0.9); });
+  stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, moved: false, start: Math.round(cur) }; stage.classList.add('drag'); });
+  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) drag.moved = true; tween = null; cur = drag.start - dx / (W * 1.1) * (1 - Math.min(.5, Math.abs(dx) / (W * 3))); });
   addEventListener('pointerup', e => {
     if (!drag) return; stage.classList.remove('drag');
-    const moved = drag.moved, dx = e.clientX - drag.x; drag = null;
-    if (moved) { const dir = Math.abs(dx) > W * 0.12 ? -Math.sign(dx) : 0; target = Math.round(target - (target - Math.round(target)) ) ; target = Math.round(cur) + dir; if (dir) { lastDir = dir; everFlew = true; if (!reduce) flight = { t0: performance.now(), dir }; } return; }
+    const moved = drag.moved, dx = e.clientX - drag.x, drag_start = drag.start; drag = null;
+    if (moved) { const dir = Math.abs(dx) > W * 0.12 ? -Math.sign(dx) : 0; target = Math.round(drag_start); if (dir) go(dir); else tween = { from: cur, to: target, t0: performance.now(), dur: 600 }; return; }
     // a click on a side panel brings it to the front
     const el = e.target.closest('.panel'); if (!el) return;
     const i = panels.indexOf(el), d = mod(i - cur + N / 2, N) - N / 2;
@@ -353,11 +372,8 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
   panels.forEach((el, i) => el.addEventListener('focus', () => { const d = Math.round(mod(i - cur + N / 2, N) - N / 2); if (d) go(d); }));
   let last = performance.now();
   function frame(now) {
-    const dt = Math.min(50, now - last); last = now;
-    if (!drag) cur += (target - cur) * (reduce ? 1 : 1 - Math.pow(0.0008, dt / 1000));
-    else cur = target;
-    if (flight && now - flight.t0 > 900) flight = null;
-    mx += (tmx - mx) * 0.07; my += (tmy - my) * 0.07;
+    if (tween && !drag) { const k = Math.min(1, (now - tween.t0) / tween.dur); cur = tween.from + (tween.to - tween.from) * (tween.dur > 700 ? easeIO(k) : easeOut(k)); if (k >= 1) tween = null; }
+    if (flight && now - flight.t0 > 1300) flight = null;
     place(now); setInfo();
     requestAnimationFrame(frame);
   }
