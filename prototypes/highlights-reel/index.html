@@ -18,7 +18,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(
 /* top bar */
 .top{position:fixed;z-index:60;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
 .pill{height:44px;display:flex;align-items:center;gap:10px;padding:0 18px;border-radius:12px;background:rgba(239,233,220,.1);backdrop-filter:blur(8px);font-weight:700;font-size:14px;color:var(--cream);border:0;font-family:inherit}
-.pill.count{min-width:220px;justify-content:center;background:var(--cream);color:var(--deep)}
+.pill.count{min-width:210px;justify-content:center;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.pill{border:1px solid rgba(239,233,220,.14)!important}
+button.pill:hover{background:rgba(239,233,220,.2)}
 button.pill{cursor:pointer;width:44px;padding:0;justify-content:center;font-size:18px}
 button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 .brand{position:fixed;z-index:60;top:28px;left:clamp(16px,3vw,40px);font-weight:800;font-size:15px;color:var(--cream);text-decoration:none}
@@ -27,20 +29,27 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 .stage{position:fixed;left:0;right:0;top:0;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
 .stage.drag{cursor:grabbing}
 .ring{position:absolute;left:50%;top:var(--cy)}
-.panel{position:absolute;left:0;top:0;width:var(--W);height:calc(var(--W) * .625);margin-left:calc(var(--W) / -2);margin-top:calc(var(--W) * -.3125);backface-visibility:hidden;overflow:hidden;border-radius:6px;box-shadow:0 30px 60px rgba(0,0,0,.45);outline:none}
+.panel{position:absolute;left:0;top:0;width:var(--W);height:calc(var(--W) * .625);margin-left:calc(var(--W) / -2);margin-top:calc(var(--W) * -.3125);backface-visibility:hidden;overflow:hidden;border-radius:12px;box-shadow:0 40px 80px -20px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08);outline:none}
+.prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(239,233,220,.55);transform-origin:left;animation:prog 3s linear infinite}
+.s2 .prog{background:rgba(11,15,51,.4)}
+@keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.paused .prog{animation-play-state:paused;opacity:0}
 .panel:focus-visible{box-shadow:0 0 0 3px var(--orange)}
 .plane{position:absolute;left:0;top:0;width:52px;pointer-events:none;filter:drop-shadow(0 0 10px rgba(240,167,111,.6));z-index:5}
 
 /* info */
 .info{position:fixed;z-index:50;left:50%;transform:translateX(-50%);width:min(760px,calc(100vw - 32px));text-align:center;top:var(--it)}
-.info .k{font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--orange)}
-.info h2{margin:6px 0 8px;font-size:clamp(26px,3.3vw,46px);line-height:1.02;filter:url(#print)}
-.info p{margin:0 auto;max-width:620px;opacity:.9}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;margin-top:12px;font-weight:800;font-size:14px}
+.info .k{font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+.info h2{margin:10px 0 12px;font-size:clamp(26px,2.9vw,42px);line-height:1.05;filter:url(#print);text-wrap:balance}
+.info p{margin:0 auto;max-width:600px;opacity:.82;line-height:1.6;text-wrap:pretty}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;margin-top:14px;font-weight:700;font-size:13px;letter-spacing:.02em;opacity:.95}
 .chips span:not(:last-child)::after{content:'·';margin:0 10px;color:var(--orange)}
-.row{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.row{display:flex;justify-content:center;gap:10px;margin-top:18px}
 .cta{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--cream);color:var(--deep);font-weight:800;font-size:15px;text-decoration:none}
 .cta[aria-disabled="true"]{opacity:.55}
+.dots{position:fixed;z-index:50;left:50%;transform:translateX(-50%);top:calc(var(--it) - 18px);display:flex;gap:8px}
+.dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:rgba(239,233,220,.3);cursor:pointer;transition:width .3s,background .3s}
+.dots button.on{width:26px;background:var(--orange)}
 .info.swap{animation:swap .45s ease}
 @keyframes swap{0%{opacity:0;transform:translate(-50%,10px)}100%{opacity:1;transform:translate(-50%,0)}}
 
@@ -69,6 +78,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 .s1 .tile{left:5cqw;top:36cqh;width:20cqw;height:30cqh;background:var(--cream);color:var(--ink);border-radius:1cqw;padding:2cqw}
 .s1 .tile b{position:static;display:block;font-size:2.1cqw}
 .s1 .tile u{position:static;display:block;height:1.2cqw;margin-top:1.4cqw;background:rgba(11,15,51,.18);text-decoration:none;border-radius:2px}
+.s1 .ghost{background:none;border:.3cqw dashed rgba(239,233,220,.4);opacity:1!important}
 .s1 .mv{animation:t1 3s cubic-bezier(.6,0,.3,1) infinite both}
 @keyframes t1{0%{transform:translateX(-6cqw);opacity:0}8%{transform:none;opacity:1}24%{transform:none;opacity:1}36%{transform:translateX(24cqw) scale(.35);opacity:0}100%{opacity:0}}
 .s1 .agent{left:39cqw;top:29cqh;width:22cqw;height:22cqw;border-radius:50%;background:var(--orange);color:var(--ink)}
@@ -90,13 +100,13 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 .s2 .ads{left:4cqw;top:28cqh;width:18cqw;height:40cqh;background:var(--cream)}
 .s2 .bars{left:3.5cqw;right:3.5cqw;bottom:3cqw;height:14cqh}
 .s2 .mcp{left:29cqw;top:36cqh;width:16cqw;height:24cqh;background:var(--ink);color:var(--cream)}
-.s2 .claude{left:52cqw;top:24cqh;width:18cqw;height:48cqh;background:var(--cobalt);color:var(--cream)}
-.s2 .claude .chip{position:relative;margin-top:1cqw;background:var(--cream);color:var(--ink)}
+.s2 .claude{left:50.5cqw;top:24cqh;width:21cqw;height:48cqh;background:var(--cobalt);color:var(--cream)}
+.s2 .claude .chip{position:relative;margin-top:1cqw;font-size:1.55cqw;background:var(--cream);color:var(--ink)}
 .s2 .out{left:75cqw;top:14cqh;width:22cqw;height:72cqh;background:var(--cream);border-radius:1.2cqw}
 .s2 .out h4{position:absolute;margin:0;left:2.4cqw;top:2.4cqw;font-size:2.1cqw}
 .s2 .out .line{font-size:1.65cqw;left:2cqw;right:1.6cqw}
 .s2 .out .line i{background:var(--cobalt);color:var(--cream)}
-.s2 .wa{left:22cqw;top:48cqh;width:7cqw}.s2 .wb{left:45cqw;top:48cqh;width:7cqw}.s2 .wc{left:70cqw;top:48cqh;width:5cqw}
+.s2 .wa{left:22cqw;top:48cqh;width:7cqw}.s2 .wb{left:45cqw;top:48cqh;width:7cqw}.s2 .wc{left:71.5cqw;top:48cqh;width:3.5cqw}
 .s2 .cal{right:3cqw;top:4cqh;background:var(--ink);color:var(--cream)}
 .s2 .big{left:4cqw;bottom:6cqh;font-family:'Anybody',Arial,sans-serif;font-stretch:125%;font-weight:900;font-size:4.2cqw}
 
@@ -117,7 +127,8 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 .s3 .on{left:3cqw;bottom:3cqw;background:var(--ink);color:var(--cream)}
 .s3 .w4{left:56cqw;top:47cqh;width:8cqw}
 
-@media (prefers-reduced-motion:reduce){.ap{animation:none;opacity:1}.mv,.flow,.spin,.bar,.strike{animation:none}.s1 .mv{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ap{animation:none;opacity:1}.mv,.flow,.spin,.bar,.strike{animation:none}.s1 .ghost{background:none;border:.3cqw dashed rgba(239,233,220,.4);opacity:1!important}
+.s1 .mv{opacity:0}}
 @media (max-width:760px){.pill.count{min-width:0}.info p{font-size:15px}.brand{display:none}}
 </style>
 </head>
@@ -140,7 +151,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
         <div class="lbl">Personalization campaign review</div>
         <div class="src"><span class="chip ap" style="--a:ap10">Review playbook</span><span class="chip ap" style="--a:ap14">Past reviews</span></div>
         <div class="drop flow"></div>
-        <div class="tile mv"><b>Campaign</b><u></u><u style="width:70%"></u><u style="width:85%"></u><u style="width:50%"></u></div>
+        <div class="tile ghost" style="transform:translate(1.6cqw,-3cqh)"></div><div class="tile ghost" style="transform:translate(.8cqw,-1.5cqh)"></div><div class="tile mv"><b>Campaign</b><u></u><u style="width:70%"></u><u style="width:85%"></u><u style="width:50%"></u></div>
         <div class="box agent"><div class="ringd spin"></div><span class="t" style="position:static">Copilot<br>agent</span></div>
         <div class="wire w2"></div>
         <div class="sheet"><h4>Standard review</h4>
@@ -151,7 +162,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
           <div class="chip ap" style="--a:ap74;left:3cqw;bottom:3cqw;background:var(--ink);color:var(--cream)">Sent to product owner</div>
         </div>
         <div class="time"><b class="old">30 min<span class="strike"></span></b><b class="ap" style="--a:ap70">5–10 min</b></div>
-      </div>
+      <div class="prog"></div></div>
     </article>
 
     <!-- 02 · Google Ads MCP + Claude agent -->
@@ -175,7 +186,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
           <div class="chip ap" style="--a:ap72;left:2cqw;bottom:3cqw;background:var(--ink);color:var(--cream)">Matches goals ✓</div>
         </div>
         <div class="big ap" style="--a:ap78">≈ 20 min / account</div>
-      </div>
+      <div class="prog"></div></div>
     </article>
 
     <!-- 03 · hackathon client-facing agent -->
@@ -191,20 +202,21 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
         <div class="wire w4 flow"></div>
         <div class="rule ap" style="--a:ap56"><small>New rule</small><p>When pay lands, move 10% to savings.</p><span class="chip on ap" style="--a:ap72">● Active</span></div>
         <div class="lbl" style="left:auto;right:4cqw">Hackathon · 2nd place</div>
-      </div>
+      <div class="prog"></div></div>
     </article>
 
     <svg class="plane" id="plane" viewBox="0 0 64 28" aria-hidden="true"><path d="M2 15 C8 12 40 11 52 11 C58 11 62 13 62 15 C62 17 58 18 52 18 L22 18 L12 26 L7 26 L12 18 L6 18 L2 23 L0 23 L2 16 Z M30 11 L22 2 L27 2 L40 11 Z" fill="#EFE9DC"/><circle cx="25" cy="3.5" r="2.2" fill="#E2553A"/></svg>
   </div>
 </div>
 
+<div class="dots" id="dots" role="tablist" aria-label="Choose a highlight"><button type="button" aria-label="Highlight 1"></button><button type="button" aria-label="Highlight 2"></button><button type="button" aria-label="Highlight 3"></button></div>
 <section class="info" id="info" aria-live="polite"></section>
 
 <script>
 {
   const items = [
     { k: 'AI agent · BMO · Personalization', title: 'Campaign reviews, standardized by an agent',
-      p: 'A Copilot agent that gives product owners one automated, consistent review of every personalization campaign. Reviews went from about 30 minutes to 5–10 for a five-person team.',
+      p: 'A Copilot agent that gives product owners one automated, consistent review of every personalization campaign. The entire personalization product owner team now uses it: reviews take 5–10 minutes instead of about 30.',
       t: ['Copilot agent', 'Knowledge grounding', 'Review standard', 'Team rollout'], href: '#case-review-agent' },
     { k: 'AI agent · Freelance · Google Ads', title: 'Google Ads reviews that know the business',
       p: 'My own MCP server connects Google Ads to a Claude agent. Its skills hold each client\u2019s goals and rules, so every recurring review checks the account against what the business needs.',
@@ -227,7 +239,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
   let W, R, P, TH, cy;
   function size() {
     const vw = innerWidth, vh = innerHeight, narrow = vw < 760;
-    const infoH = narrow ? 330 : 330;
+    const infoH = narrow ? 350 : 350;
     W = Math.min(vw * (narrow ? 0.84 : 0.62), 1000, (vh - infoH - 90) / 0.625);
     R = W * 2; P = W * 1.45; TH = (W * 1.035) / R;
     cy = 74 + W * 0.3125 + (narrow ? 10 : 18);
@@ -235,7 +247,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
     document.documentElement.style.setProperty('--W', W + 'px');
     document.documentElement.style.setProperty('--P', P + 'px');
     document.documentElement.style.setProperty('--cy', cy + 'px');
-    document.documentElement.style.setProperty('--it', (cy + W * 0.3125 + (narrow ? 22 : 26)) + 'px');
+    document.documentElement.style.setProperty('--it', (cy + W * 0.3125 + (narrow ? 40 : 46)) + 'px');
   }
   let cur = 0, target = 0, shown = -1, flight = null;
   const mod = (a, n) => ((a % n) + n) % n;
@@ -244,7 +256,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
       const d = mod(i - cur + N / 2, N) - N / 2; // -1.5 … 1.5
       el.style.transform = `perspective(${P}px) translateZ(${R}px) rotateY(${-d * TH}rad) translateZ(${-R}px)`;
       el.style.opacity = Math.abs(d) > 1.25 ? '0' : String(1 - Math.max(0, Math.abs(d) - 0.6) * 0.6);
-      el.style.filter = `brightness(${1 - Math.min(1, Math.abs(d)) * 0.45})`;
+      el.style.filter = `brightness(${1 - Math.min(1, Math.abs(d)) * 0.55}) saturate(${1 - Math.min(1, Math.abs(d)) * 0.35})`;
       el.style.zIndex = String(10 - Math.round(Math.abs(d) * 3));
       el.querySelector('.scene').classList.toggle('paused', Math.abs(d) > 0.5);
     });
@@ -268,6 +280,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
     const i = mod(Math.round(cur), N);
     if (i === shown) return; shown = i; const it = items[i];
     count.textContent = innerWidth < 760 ? `0${i + 1} / 0${N}` : `Highlights · 0${i + 1} of 0${N}`;
+    document.querySelectorAll('#dots button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); });
     info.classList.remove('swap'); void info.offsetWidth; info.classList.add('swap');
     info.innerHTML = `<div class="k">${it.k}</div><h2 class="d">${it.title}</h2><p>${it.p}</p>
       <div class="chips">${it.t.map(x => `<span>${x}</span>`).join('')}</div>
@@ -277,6 +290,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
     target += dir; lastDir = dir; everFlew = true;
     if (!reduce) flight = { t0: performance.now(), dir };
   }
+  document.querySelectorAll('#dots button').forEach((b, k) => b.onclick = () => { const d = Math.round(mod(k - cur + N / 2, N) - N / 2); if (d) go(d); });
   $('pv').onclick = () => go(-1); $('nx').onclick = () => go(1);
   addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
   let wl = 0;
