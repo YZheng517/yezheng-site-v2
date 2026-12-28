@@ -2,6 +2,7 @@
 import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/hanken-grotesk';
 import cities from '../lib/cities.json';
+import '../styles/reel.css';
 import { stops as routeStops } from '../lib/globe-data.mjs';
 // One word per stop, with one line of proof. The words add up at Toronto.
 const skills = [
@@ -85,29 +86,83 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
         </div>
 
         <section class="work" id="work" aria-labelledby="work-title">
-          <h2 id="work-title">Highlights</h2>
-          <div class="rail" id="rail">
-            <div class="track" id="track">
-              <span class="fl-line" aria-hidden="true"></span>
-              {[0, 1].map((copy) => work.map((w) => {
-                const inner = <>
-                  <span class="card-band" style={w.href && !copy ? `view-transition-name: card-${w.n}` : undefined}>
-                    <span class="card-meta">{w.n} · {w.meta}</span>
-                    <span class="card-stat"><strong>{w.stat}</strong><span>{w.lab}</span></span>
-                  </span>
-                  <span class="card-body">
-                    <span class="terms">{w.terms.map((t) => <span>{t}</span>)}</span>
-                    <h3>{w.t}</h3><p>{w.d}</p>
-                    {w.href ? <span class="card-go">Read the case study →</span> : <span class="card-soon">Case study coming soon</span>}
-                  </span>
-                </>;
-                const extra = copy ? { 'aria-hidden': 'true', tabindex: '-1', 'data-clone': '' } : {};
-                return w.href ? <a class={`card c-${w.c}`} href={w.href} {...extra}>{inner}</a> : <article class={`card c-${w.c}`} {...extra}>{inner}</article>;
-              }))}
+          <h2 id="work-title" class="vh">Highlights</h2>
+          <div class="rbg" aria-hidden="true"></div>
+          <div class="rstars" id="rst1" aria-hidden="true"></div><div class="rstars b" id="rst2" aria-hidden="true"></div>
+          <div class="cursor" id="rcursor" aria-hidden="true"><span id="rcursorTxt">Drag</span></div>
+          <nav class="top" aria-label="Highlights">
+            <button class="pill" id="rpv" type="button" aria-label="Previous highlight">‹</button>
+            <div class="pill count" id="rcount" aria-live="polite">Highlights · 01 of 03</div>
+            <button class="pill" id="rnx" type="button" aria-label="Next highlight">›</button>
+          </nav>
+          <div class="rstage" id="rstage">
+            <div class="ring" id="ring">
+
+    <!-- 01 · campaign review agent -->
+    <article class="panel" tabindex="0" aria-label="Animation: a personalization campaign goes into a Copilot agent and comes out as a standard review">
+      <div class="scene s1">
+        <div class="lbl">Personalization campaign review</div>
+        <div class="src"><span class="chip ap" style="--a:ap10">Review playbook</span><span class="chip ap" style="--a:ap14">Past reviews</span></div>
+        <div class="drop flow"></div>
+        <div class="tile ghost" style="transform:translate(1.6cqw,-3cqh)"></div><div class="tile ghost" style="transform:translate(.8cqw,-1.5cqh)"></div><div class="tile"><span class="scan"></span><b>Personalization campaign</b><u></u><u style="width:70%"></u><u style="width:85%"></u><u style="width:50%"></u></div>
+        <div class="wire w1 flow"></div><div class="box agent"><div class="ringd spin"></div><span class="t" style="position:static">Copilot<br>agent</span></div>
+        <div class="wire w2"></div>
+        <div class="sheet"><h4>Standard review</h4>
+          <div class="line ap" style="--a:ap40;top:22%"><i style="background:var(--cobalt);color:var(--cream)">✓</i>Audience &amp; targeting</div>
+          <div class="line ap" style="--a:ap48;top:36%"><i style="background:var(--cobalt);color:var(--cream)">✓</i>Offer &amp; copy</div>
+          <div class="line ap" style="--a:ap56;top:50%"><i style="background:var(--red);color:var(--cream)">!</i>Test setup</div>
+          <div class="line ap" style="--a:ap64;top:64%"><i style="background:var(--cobalt);color:var(--cream)">✓</i>Success metric</div>
+          <div class="chip ap" style="--a:ap74;left:3cqw;bottom:3cqw;background:var(--ink);color:var(--cream)">Sent to product owner</div>
+        </div>
+        <div class="time"><b class="old">30 min<span class="strike"></span></b><b class="ap" style="--a:ap70">5–10 min</b></div>
+      <div class="prog"></div></div>
+    </article>
+
+    <!-- 02 · Google Ads MCP + Claude agent -->
+    <article class="panel" tabindex="0" aria-label="Animation: Google Ads data flows through an MCP server into a Claude agent with business-goal and rule skills, which writes a recurring review">
+      <div class="scene s2">
+        <div class="lbl">Recurring Google Ads review</div>
+        <div class="chip cal ap" style="--a:ap05">↻ Runs every week</div>
+        <div class="box ads"><span class="t" style="position:static;margin-top:-10cqh">Google Ads</span>
+          <div class="bars"><span class="bar" style="left:0;height:60%"></span><span class="bar" style="left:30%;height:90%;animation-delay:-.6s"></span><span class="bar" style="left:60%;height:75%;animation-delay:-1.2s"></span><span class="bar" style="left:88%;height:100%;animation-delay:-1.8s"></span></div></div>
+        <div class="wire wa flow"></div>
+        <div class="box mcp"><span class="t" style="position:static">MCP<br>server</span><span class="s">built by me</span></div>
+        <div class="wire wb flow"></div>
+        <div class="box claude"><span class="t" style="position:static">Claude<br>agent</span>
+          <span class="chip ap" style="--a:ap28">Skill · Business goals</span>
+          <span class="chip ap" style="--a:ap36">Skill · Client rules</span></div>
+        <div class="wire wc flow"></div>
+        <div class="out"><h4>This week</h4>
+          <div class="line ap" style="--a:ap48;top:22%"><i>1</i>Add negative keywords</div>
+          <div class="line ap" style="--a:ap56;top:37%"><i>2</i>Fix ad-asset errors</div>
+          <div class="line ap" style="--a:ap64;top:52%"><i>3</i>Expand keywords</div>
+          <div class="chip ap" style="--a:ap72;left:2cqw;bottom:3cqw;background:var(--ink);color:var(--cream)">Matches goals ✓</div>
+        </div>
+        <div class="big ap" style="--a:ap78">≈ 20 min / account</div>
+      <div class="prog"></div></div>
+    </article>
+
+    <!-- 03 · hackathon client-facing agent -->
+    <article class="panel" tabindex="0" aria-label="Animation: a customer asks a client-facing agent for help, it combines bank data and sets up a financial rule">
+      <div class="scene s3">
+        <div class="phone">
+          <div class="bub me ap" style="--a:ap08">Help me save more each month.</div>
+          <div class="dots ap" style="--a:apdots"><b></b><b></b><b></b></div>
+          <div class="bub ai ap" style="--a:ap46">Based on your accounts, here's a rule you can turn on.</div>
+        </div>
+        <div class="wire w3 flow"></div>
+        <div class="data"><span class="chip ap" style="--a:ap22">Account data</span><span class="chip ap" style="--a:ap28">Product rules</span><span class="chip ap" style="--a:ap34">Client goal</span></div>
+        <div class="wire w4 flow"></div>
+        <div class="rule ap" style="--a:ap56"><small>New rule</small><p>When pay lands, move 10% to savings.</p><span class="chip on ap" style="--a:ap72">● Active</span></div>
+        <div class="lbl" style="left:auto;right:4cqw">Hackathon · 2nd place</div>
+      <div class="prog"></div></div>
+    </article>
+              <div class="trail" id="rtrail"></div>
+              <div class="plane" id="rplane" aria-hidden="true"></div>
             </div>
-            <img class="wplane" id="wplane" alt="" aria-hidden="true" />
           </div>
-          <button class="mq" id="mq" type="button" aria-pressed="false">Pause</button>
+          <div class="rdots" id="rdots" role="tablist" aria-label="Choose a highlight"><button type="button" aria-label="Highlight 1"></button><button type="button" aria-label="Highlight 2"></button><button type="button" aria-label="Highlight 3"></button></div>
+          <div class="info" id="rinfo" aria-live="polite"></div>
         </section>
 
         <div class="grain" aria-hidden="true"></div>
@@ -129,7 +184,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     h1, .work h2, .w, .eq, .card h3, .route-big { font-family: 'Anybody Variable', 'Helvetica Neue', Arial, sans-serif; }
     .skip { position: fixed; left: 12px; top: -60px; z-index: 50; background: var(--cream); color: var(--navy); padding: 8px 12px; }
     .skip:focus { top: 12px; }
-    .hero { height: calc(1000 * var(--vh)); position: relative; }
+    .hero { height: calc(1300 * var(--vh)); position: relative; }
     .stage { position: sticky; top: 0; height: calc(100 * var(--vh)); overflow: hidden; background: #0b0f33; }
     /* The illustration keeps its 16:9 frame and covers the viewport; it is cut into three depth layers. */
     .frame { position: absolute; left: 50%; top: 50%; width: max(calc(100 * var(--vw)), calc(100 * var(--vh) * 16 / 9)); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); pointer-events: none; }
@@ -203,33 +258,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
       .w { font-size: 30px; } .e { font-size: 14px; } .eq { font-size: 22px; }
     }
 
-    .work { position: absolute; inset: 0; z-index: 3; background: var(--navy); padding: 72px 0 48px; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; }
-    .work h2 { margin: 0 0 clamp(20px, 4vh, 40px); padding: 0 clamp(20px, 5vw, 72px); font-size: clamp(30px, 3.6vw, 52px); font-weight: 820; font-stretch: 125%; letter-spacing: -0.02em; filter: url(#print); }
-    .rail { position: relative; }
-    .track { position: relative; display: flex; gap: clamp(16px, 2vw, 28px); padding: 44px clamp(20px, 5vw, 72px) 0; width: max-content; will-change: transform; }
-    .fl-line { position: absolute; top: 18px; left: 0; right: 0; height: 2px; background: repeating-linear-gradient(90deg, rgba(239,233,220,.6) 0 3px, transparent 3px 11px); }
-    .wplane { position: absolute; top: -4px; left: 0; width: 64px; height: 32px; pointer-events: none; filter: drop-shadow(0 0 6px rgba(240,167,111,.35)); }
-    .mq { align-self: flex-start; margin: 22px clamp(20px, 5vw, 72px) 0; padding: 10px 16px; min-height: 44px; font: inherit; font-size: 14px; font-weight: 650; color: var(--cream); background: transparent; border: 0; cursor: pointer; opacity: .75; }
-    .mq:hover { opacity: 1; color: var(--orange); } .mq:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-    .terms { display: flex; flex-wrap: wrap; font-size: 13px; font-weight: 700; letter-spacing: .01em; color: var(--cobalt); }
-    .c-orange .terms { color: #b35d1c; } .c-red .terms { color: #b8361f; }
-    .terms span:not(:last-child)::after { content: '·'; margin: 0 7px; opacity: .6; }
-    .card { position: relative; width: clamp(260px, 28.5vw, 420px); background: var(--cream); color: var(--navy); display: grid; grid-template-rows: auto 1fr; box-shadow: 4px 5px 0 rgba(0,0,0,.28); text-decoration: none; }
-    .card::before { content: ''; position: absolute; top: -32px; left: 22px; width: 12px; height: 12px; background: var(--cream); outline: 2px solid var(--navy); transition: background .3s; }
-    .card.passed::before { background: var(--red); }
-    .card-band { height: clamp(170px, 27vh, 250px); padding: 20px 22px 22px; display: flex; flex-direction: column; justify-content: space-between; background: var(--cobalt); color: var(--cream); }
-    .c-orange .card-band { background: var(--orange); color: #0b0f33; } .c-red .card-band { background: var(--red); }
-    .card-meta { font-size: 14px; font-weight: 650; opacity: .85; }
-    .card-stat strong { display: block; font-family: 'Anybody Variable', 'Helvetica Neue', Arial, sans-serif; font-size: clamp(48px, 5vw, 76px); line-height: .9; font-weight: 820; font-stretch: 125%; letter-spacing: -0.03em; filter: url(#print); }
-    .card-stat span { display: block; margin-top: 8px; font-size: 15px; font-weight: 650; }
-    .card-body { padding: 18px 22px 20px; display: grid; gap: 8px; align-content: start; }
-    .card h3, .card p { margin: 0; }
-    .card h3 { font-size: 22px; line-height: 1.15; font-weight: 780; font-stretch: 112%; min-height: 2.3em; }
-    .card p { font-size: 16px; line-height: 1.5; min-height: 4.5em; }
-    a.card { transition: transform .25s; } a.card:hover { transform: translateY(-4px); }
-    .card-go, .card-soon { margin-top: 4px; font-size: 15px; font-weight: 650; }
-    .card-go { color: var(--cobalt); } .card-soon { opacity: .55; }
-    @media (max-aspect-ratio: 4/5) { .card { width: 76vw; } .card-band { height: 20vh; min-height: 150px; } .card h3 { font-size: 20px; } }
+    .work { position: absolute; inset: 0; z-index: 3; overflow: hidden; background: #070a24; opacity: 0; visibility: hidden; }
   </style>
 
   <script type="application/json" id="worldData" set:html={JSON.stringify({ cities, stops: routeStops.map((x) => x.ll), land: `${base}assets/land.png` })} />
@@ -237,6 +266,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     import { gsap } from 'gsap';
     import { ScrollTrigger } from 'gsap/ScrollTrigger';
     import { createWorld, type World } from '../scripts/world';
+    import { createReel } from '../scripts/reel';
     gsap.registerPlugin(ScrollTrigger);
     const scroller = document.getElementById('scroller')!;
     const setUnits = () => {
@@ -253,51 +283,11 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     const portrait = matchMedia('(max-aspect-ratio: 4/5)');
     const data = JSON.parse($('worldData').textContent!);
 
-    // ---- Highlights row (unchanged behaviour): drifts left, the plane rides the dotted line ----
-    const track = $('track'), rail = $('rail'), mqBtn = $('mq') as HTMLButtonElement;
-    const cards = [...track.querySelectorAll<HTMLElement>('.card')];
-    const mq = { x: 0, set: 0, boost: 0, paused: false, hover: false, active: false, enter: 0, planeX: 0, wait: 0, v: 26, steer: 0 };
-    function measureSet() {
-      const clone = track.querySelector<HTMLElement>('[data-clone]');
-      mq.set = clone ? clone.offsetLeft - cards[0].offsetLeft : 0;
-      mq.planeX = Math.min(rail.clientWidth * 0.32, cards[0].offsetLeft + cards[0].offsetWidth * 0.9);
-    }
-    function renderMq() {
-      gsap.set(track, { x: mq.x });
-      const e = mq.enter;
-      const back = mq.v < -4;
-      gsap.set('#wplane', { x: mq.planeX - 32, y: 0, rotation: Math.max(-6, Math.min(6, mq.v / 40)) * (back ? -1 : 1), scaleX: back ? -1 : 1, opacity: e > 0.5 ? 1 : 0 });
-      const px = mq.planeX + 4;
-      cards.forEach(c => c.classList.toggle('passed', c.offsetLeft + 28 + mq.x <= px && mq.enter > 0.9));
-    }
-    measureSet(); renderMq();
-    new ResizeObserver(() => { measureSet(); renderMq(); }).observe(rail);
-    gsap.ticker.add((_t, dt) => {
-      if (!mq.active || reduce.matches) return;
-      if (mq.wait > 0) { mq.wait -= dt / 1000; return; }
-      const target = mq.paused || mq.hover ? 0 : 26 + mq.steer * 260 + mq.boost;
-      mq.v += (target - mq.v) * Math.min(1, dt / 180);
-      mq.boost *= Math.pow(0.04, dt / 1000);
-      mq.x -= mq.v * dt / 1000;
-      if (mq.set && mq.x <= -mq.set) mq.x += mq.set;
-      if (mq.x > 0) mq.x -= mq.set;
-      renderMq();
-    });
-    rail.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      const r = rail.getBoundingClientRect();
-      const n = (e.clientX - r.left) / r.width * 2 - 1;
-      mq.steer = Math.sign(n) * Math.max(0, Math.abs(n) - 0.15) / 0.85;
-    });
-    rail.addEventListener('pointerleave', () => { mq.steer = 0; });
-    rail.addEventListener('focusin', () => { mq.hover = true; });
-    rail.addEventListener('focusout', () => { mq.hover = false; });
-    mqBtn.addEventListener('click', () => {
-      mq.paused = !mq.paused;
-      mqBtn.textContent = mq.paused ? 'Play' : 'Pause';
-      mqBtn.setAttribute('aria-pressed', String(mq.paused));
-    });
-    if (reduce.matches) mqBtn.hidden = true;
+    // ---- Highlights reel (D-038) ----
+    const work = $('work');
+    const reel = createReel(work, import.meta.env.BASE_URL);
+    const mq = { active: false, enter: 0 };
+    const renderMq = () => reel.setEnter(mq.enter);
 
     // ---- route words ----
     const wordEls = [...document.querySelectorAll<HTMLElement>('#words li')];
@@ -366,14 +356,13 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
           portrait: portrait.matches,
           textLeft: !portrait.matches,
           handoff: () => {
-            const r = rail.getBoundingClientRect(), s2 = stage.getBoundingClientRect();
-            return { x: r.left - s2.left + mq.planeX, y: r.top - s2.top + 12, len: 60 };
+            return reel.handoff(stage);
           },
         };
       };
       world.resize(info());
       // the Highlights plane is a still of the same 3D plane
-      ($('wplane') as HTMLImageElement).src = world.snapshotSide(128, 64);
+      { const sp = reel.sheetSpec; reel.setPlaneSheet(world.snapshotSheet(sp.w, sp.h, sp.K, sp.STEP)); }
       const loop = (now: number) => { if (!(window as any).__manual) { world!.set(prog); world!.frame(now); applyLayers(); } requestAnimationFrame(loop); };
       (window as any).__apply = applyLayers;
       requestAnimationFrame(loop);
@@ -403,13 +392,12 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
       tl?.kill();
       const R = reduce.matches;
       tl = gsap.timeline({
-        scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: R ? true : 1.1,
+        scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: R ? true : 1.6,
           onUpdate: (self) => {
             const w = tl ? tl.labels.work / tl.duration() : 0.9;
             const was = mq.active;
             mq.active = self.progress >= w - 0.02;
-            if (mq.active && !was) { mq.x = 0; mq.boost = 0; mq.wait = 1.4; renderMq(); }
-            if (mq.active && was && !R) mq.boost = Math.min(160, mq.boost + Math.abs(self.getVelocity()) * 0.015);
+            if (mq.active !== was) reel.setActive(mq.active);
           },
           snap: R ? { snapTo: 'labels', duration: 0.01 } : undefined },
         defaults: { ease: 'none' },
@@ -422,22 +410,25 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
         // Beat 1 · the camera closes in on the plane; Ye's room and the window frame sweep past the lens
         .to(prog, { hero: R ? 0 : 1, duration: 1.6 }, 0.6)
         // Beat 2 · the plane climbs away, the camera chases it up through the motes and out over the Earth
-        .to(prog, { dive: 1, duration: R ? 0.2 : 2.1 }, 2.2)
-        .to('#route', { autoAlpha: 1, duration: 0.4 }, 3.7)
-        .addLabel('route', 4.3)
+        .to(prog, { dive: 1, duration: R ? 0.2 : 2.9 }, 2.2)
+        .to('#route', { autoAlpha: 1, duration: 0.4 }, 4.5)
+        .addLabel('route', 5.1)
         // Beat 3 · Changzhou to Toronto
-        .to(prog, { route: 4, duration: 3, ease: 'sine.inOut', onUpdate: () => W(prog.route) }, 4.3)
-        .to('#eq', { autoAlpha: 1, duration: 0.3 }, 7.25)
-        .addLabel('sum', 7.55)
+        .to(prog, { route: 4, duration: 3, ease: 'sine.inOut', onUpdate: () => W(prog.route) }, 5.1)
+        .to('#eq', { autoAlpha: 1, duration: 0.3 }, 8.05)
+        .addLabel('sum', 8.35)
         // Beat 4 · up off the globe and into Highlights
-        .to('#sum', { autoAlpha: 0, duration: 0.3 }, 7.8)
-        .to(prog, { lift: 1, duration: R ? 0.2 : 1.3 }, 7.75)
-        .fromTo('#work', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.28 }, 8.55)
-        .from('#track', { y: R ? 0 : 40, duration: 0.5, ease: 'power2.out' }, 8.55)
-        .fromTo(mq, { enter: 0 }, { enter: 1, duration: 0.02, onUpdate: renderMq }, 9.02)
-        .to(canvas, { autoAlpha: 0, duration: 0.02 }, 9.04)
-        .addLabel('work', 9.1)
-        .to({}, { duration: 0.8 }, 9.1)
+        .to('#sum', { autoAlpha: 0, duration: 0.3 }, 9)
+        .to(prog, { lift: 1, duration: R ? 0.2 : 1.7 }, 8.95)
+        // the reel rises into frame as the camera tilts up off the globe: background first, then the cards in perspective, then the captions
+        .fromTo('#work', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45, ease: 'sine.inOut' }, 9.75)
+        .fromTo('#rstage', { yPercent: R ? 0 : 32, rotationX: R ? 0 : 24, scale: R ? 1 : 0.9, transformPerspective: 1400, transformOrigin: '50% 100%' },
+          { yPercent: 0, rotationX: 0, scale: 1, duration: R ? 0.01 : 0.95, ease: 'power3.out' }, 9.75)
+        .fromTo(['#work .top', '#rdots', '#rinfo'], { autoAlpha: 0, y: R ? 0 : 16 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.06, ease: 'power2.out' }, 10.2)
+        .fromTo(mq, { enter: 0 }, { enter: 1, duration: 0.02, onUpdate: renderMq }, 10.62)
+        .to(canvas, { autoAlpha: 0, duration: 0.02 }, 10.64)
+        .addLabel('work', 10.75)
+        .to({}, { duration: 0.8 }, 10.75)
         .to({}, { duration: 0.2 });
       words(0, false);
       (window as any).__tl = tl;

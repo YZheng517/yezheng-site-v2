@@ -301,7 +301,7 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
     let pw = toWorld(planeLocal, v3()), pq = new THREE.Quaternion().copy(heroQuat).multiply(heroQ);
     let cp = toWorld(heroDelta, v3()), cq = heroQuat.clone();
     planeScale *= THREE.MathUtils.lerp(1, 0.85, hk);
-    trailOp = 1;
+    trailOp = 1 - smooth(0.04, 0.3, hero);
     globeOp = 0; moteOp = 0; viewShift = 0;
 
     // --- dive: climb away, through the motes, and down onto Changzhou ---
@@ -323,7 +323,7 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
       if (pk >= 0.992) { a.copy(globe.routePoint(0, v3())); b.copy(globe.routePoint(0.02, v3())); }
       const upHint = hu.clone().lerp(pw.clone().normalize(), smooth(0.3, 0.85, d)).normalize();
       const flyQ = orient(a, pw, b, upHint, 0.02, new THREE.Quaternion());
-      pq.slerp(flyQ, smooth(0, 0.22, d));
+      pq.slerp(flyQ, easeInOut(smooth(0.02, 0.5, d)));
       // camera: first a tracking shot that keeps pace beside the plane (the hero framing, carried along),
       // then it drifts round behind and above, then it rises into orbit
       const fwd = b.clone().sub(a).normalize();
@@ -332,16 +332,21 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
       const off0 = heroCam.clone().sub(start);
       const CH = 7.0;
       const offB = v3().addScaledVector(fwd, -0.74).addScaledVector(upHint, 0.34).addScaledVector(side, -0.5).normalize();
-      const sw = easeInOut(smooth(0.16, 0.5, d));
-      const offDir = off0.clone().normalize().lerp(offB, sw).normalize();
+      const sw = easeInOut(smooth(0.06, 0.58, d));
+      // swing round the plane at a steady height (azimuth and elevation eased separately), never over the top of it
+      const toAE = (v: THREE.Vector3) => { const n = v.clone().normalize(); return { az: Math.atan2(n.dot(side), n.dot(fwd)), el: Math.asin(THREE.MathUtils.clamp(n.dot(upHint), -1, 1)) }; };
+      const A0 = toAE(off0), AB = toAE(offB);
+      let dAz = AB.az - A0.az; if (dAz > Math.PI) dAz -= 2 * Math.PI; if (dAz < -Math.PI) dAz += 2 * Math.PI;
+      const az = A0.az + dAz * sw, el = THREE.MathUtils.lerp(A0.el, AB.el, sw);
+      const offDir = v3().addScaledVector(fwd, Math.cos(el) * Math.cos(az)).addScaledVector(side, Math.cos(el) * Math.sin(az)).addScaledVector(upHint, Math.sin(el)).normalize();
       const offLen = THREE.MathUtils.lerp(off0.length(), CH, sw);
       const e2 = easeInOut(smooth(0.4, 1, d));
       const follow = pw.clone().addScaledVector(offDir, offLen);
       cp.copy(follow).lerp(orbit.pos, e2);
       cq = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(cp, pw, hu.clone().lerp(upHint, sw).normalize())).slerp(orbit.quat, e2);
       globeOp = smooth(0.42, 0.78, d);
-      moteOp = smooth(0.16, 0.3, d) * (1 - smooth(0.55, 0.78, d));
-      trailOp = 1 - smooth(0.3, 0.5, d);
+      moteOp = smooth(0.12, 0.34, d) * (1 - smooth(0.55, 0.8, d));
+      trailOp = 0;
       viewShift = smooth(0.6, 1, d);
       // the plane's size on screen stays continuous while the camera pulls out to the map
       const dist = cp.distanceTo(pw);
@@ -368,10 +373,11 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
         const L = lift;
         // the camera leans in towards Toronto
         const toronto = globe.stopsV[4];
-        const o2pos = toronto.clone().multiplyScalar(R * 1.5).addScaledVector(new THREE.Vector3(0, -1, 0).projectOnPlane(toronto).normalize(), 22);
+        const o2pos = toronto.clone().multiplyScalar(R * 2.9).addScaledVector(new THREE.Vector3(0, -1, 0).projectOnPlane(toronto).normalize(), 30);
         const o2q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(o2pos, toronto.clone().multiplyScalar(R * 0.9), new THREE.Vector3(0, 1, 0)));
         const ck = easeInOut(smooth(0, 0.8, L));
         cp.lerp(o2pos, ck); cq.slerp(o2q, ck);
+        cq.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.42 * easeInOut(smooth(0.1, 0.8, L))));
         viewShift = 1 - smooth(0.2, 0.7, L);
         // hand-off point in front of the camera where the Highlights plane sits
         camera.position.copy(cp); camera.quaternion.copy(cq); camera.updateMatrixWorld();
@@ -382,19 +388,19 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
         const start = globe.routePoint(4, v3());
         // keep the swing inside the frame on narrow screens
         const wide = Math.min(1, (S.w / S.h) * 0.9);
-        const p1 = start.clone().addScaledVector(start.clone().normalize(), 26).addScaledVector(camR, -6 * wide);
-        const p2 = tgt.clone().addScaledVector(camF, 24).addScaledVector(camR, -7 * wide).addScaledVector(camU, -4);
-        const pk = easeInOut(smooth(0.05, 0.92, L));
+        const p1 = start.clone().addScaledVector(start.clone().normalize(), 40).addScaledVector(camU, 70).addScaledVector(camR, -4 * wide);
+        const p2 = tgt.clone().addScaledVector(camF, 18).addScaledVector(camR, -9 * wide).addScaledVector(camU, -2);
+        const pk = smooth(0.0, 0.9, L);
         bez(start, p1, p2, tgt, pk, pw);
         const a2 = bez(start, p1, p2, tgt, Math.max(0, pk - 0.01), v3()), b2 = bez(start, p1, p2, tgt, Math.min(1, pk + 0.01), v3());
         const flyQ = orient(a2, pw, b2, camU, 0.02, new THREE.Quaternion());
         // end: a clean side view, nose to the right, like the Highlights plane
         const sideQ = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(camF.clone().negate(), camU, camR));
-        pq.slerp(flyQ, smooth(0.05, 0.2, L)).slerp(sideQ, smooth(0.6, 0.95, L));
+        pq.slerp(flyQ, smooth(0.0, 0.25, L)).slerp(sideQ, easeInOut(smooth(0.5, 0.9, L)));
         // keep the plane's size on screen continuous: map size → a little bigger mid-flight → the Highlights size
-        const px = THREE.MathUtils.lerp(MAP_PX, h.len, smooth(0.6, 0.95, L)) * (1 + 0.6 * Math.sin(Math.PI * smooth(0.1, 0.85, L)));
+        const px = THREE.MathUtils.lerp(MAP_PX, h.len, smooth(0.5, 0.9, L)) * (1 + 0.6 * Math.sin(Math.PI * smooth(0.05, 0.85, L)));
         planeScale = px * cp.distanceTo(pw) / f;
-        globeOp = 1 - smooth(0.22, 0.45, L);
+        globeOp = 1 - smooth(0.3, 0.62, L);
         moteOp = smooth(0.1, 0.25, L) * (1 - smooth(0.55, 0.8, L));
       }
     }
@@ -432,7 +438,7 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
     const moved = Math.abs(state.hero - lastHero) + Math.abs(state.dive - lastDive); lastHero = state.hero; lastDive = state.dive;
     const decay = dt * (state.hero > 0.001 || state.dive > 0 ? 0.6 : 0.1) + moved * 3.2;
     for (let i = 0; i < TRAIL; i++) trailAge[i] = Math.max(0, trailAge[i] - decay);
-    if (state.dive < 0.4) {
+    if (state.hero < 0.03 && state.dive === 0) {
       const p = plane.root.position;
       const lastI = (trailHead + TRAIL - 1) % TRAIL;
       const lx = trailPos[lastI * 3], ly = trailPos[lastI * 3 + 1], lz = trailPos[lastI * 3 + 2];
@@ -559,6 +565,33 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
     planeScreen() { // plane centre on the stage, in px
       const p = plane.root.position.clone().project(camera);
       return { x: (p.x + 1) / 2 * (S ? S.w : 1), y: (1 - p.y) / 2 * (S ? S.h : 1) };
+    },
+    // frames of the same 3D plane for the Highlights reel: row 0 nose right, row 1 nose left; columns pitch from -STEP*K to +STEP*K degrees
+    snapshotSheet(w: number, h: number, K: number, STEP: number) {
+      const cols = 2 * K + 1, dpr = 2;
+      const sheet = document.createElement('canvas'); sheet.width = cols * w * dpr; sheet.height = 2 * h * dpr;
+      const g2 = sheet.getContext('2d')!;
+      const r2 = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      r2.setPixelRatio(dpr); r2.setSize(w, h); r2.toneMapping = THREE.ACESFilmicToneMapping; r2.outputColorSpace = THREE.SRGBColorSpace;
+      const sc = new THREE.Scene(); sc.environment = planeScene.environment; sc.environmentIntensity = 0.3;
+      sc.add(new THREE.HemisphereLight('#9db6ff', '#2a1440', 0.9));
+      const k2 = new THREE.DirectionalLight('#dfe6ff', 2.3); k2.position.set(-2, 3, 3); sc.add(k2);
+      const w2 = new THREE.DirectionalLight('#ffb070', 1.4); w2.position.set(2, -2, 2); sc.add(w2);
+      const p2 = createPlane(); p2.setLights(0); p2.update(0.3, 1);
+      sc.add(p2.root);
+      const cam = new THREE.PerspectiveCamera(22, w / h, 0.1, 20); cam.position.set(-0.12, 0.33, 1.42); cam.lookAt(0, 0.0, 0);
+      const Z = new THREE.Vector3(0, 0, 1);
+      for (let row = 0; row < 2; row++) for (let c = 0; c < cols; c++) {
+        const dir = row ? -1 : 1, pitch = (c - K) * STEP * Math.PI / 180;
+        p2.root.rotation.set(0, dir * Math.PI / 2, 0);
+        p2.root.rotateOnWorldAxis(Z, dir * pitch);
+        // a touch of roll with pitch, as a real climb out of a turn would have
+        p2.root.rotateOnWorldAxis(new THREE.Vector3(dir, 0, 0), -pitch * 0.35);
+        r2.render(sc, cam);
+        g2.drawImage(r2.domElement, c * w * dpr, row * h * dpr);
+      }
+      r2.dispose();
+      return sheet.toDataURL('image/png');
     },
     snapshotSide(w: number, h: number) {
       // a clean side view of the plane for the Highlights row
