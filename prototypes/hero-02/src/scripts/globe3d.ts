@@ -59,9 +59,8 @@ const dotFrag = /* glsl */`
       col = mix(vec3(1.0, 0.62, 0.32), vec3(1.0, 0.86, 0.6), smoothstep(0.0, 0.4, 1.0 - d));
     } else {
       // square dots with a hair of rounding, like the dot matrix elsewhere on the site
-      vec2 q = abs(p) * 2.0;
-      float box = max(q.x, q.y);
-      a = 1.0 - smoothstep(0.78, 0.98, box);
+      float d = length(p) * 2.0;
+      a = 1.0 - smoothstep(0.62, 1.0, d);
       if (vKind == 2.0) { col = vec3(0.45, 0.58, 1.0); a *= 0.14 * (0.4 + 0.6 * day); }
       else {
         vec3 dayC = mix(vec3(0.92, 0.89, 0.82), vec3(1.0, 0.93, 0.8), vRnd);
@@ -148,7 +147,13 @@ export async function createGlobe(landUrl: string, cities: [number, number, numb
         float rim = pow(1.0 - max(dot(vN, vV), 0.0), 3.0);
         c += vec3(0.25, 0.42, 1.0) * rim * 0.55;
         // sun glint
-        c += vec3(0.5, 0.55, 0.8) * pow(max(dot(reflect(-uSun, vW), vV), 0.0), 40.0) * 0.18;
+        c += vec3(0.5, 0.55, 0.8) * pow(max(dot(reflect(-uSun, vW), vV), 0.0), 40.0) * 0.12;
+        // screen-print halftone: a fine dot screen whose dots grow with the light
+        vec2 g = gl_FragCoord.xy / 3.2; vec2 cell = fract(g) - 0.5;
+        float lum = smoothstep(-0.3, 0.8, l);
+        float dotR = 0.18 + 0.28 * lum;
+        float ht = 1.0 - smoothstep(dotR - 0.08, dotR + 0.08, length(cell));
+        c = mix(c * 0.86, c * 1.12, ht);
         gl_FragColor = vec4(c, uOpacity);
       }`,
   });
@@ -188,7 +193,7 @@ export async function createGlobe(landUrl: string, cities: [number, number, numb
   const legs = stopsV.slice(0, -1).map((a, i) => ({ a, b: stopsV[i + 1], ang: Math.acos(THREE.MathUtils.clamp(a.dot(stopsV[i + 1]), -1, 1)) }));
   const routeAlt = (r: number) => {
     const i = Math.min(legs.length - 1, Math.max(0, Math.floor(r))), t = THREE.MathUtils.clamp(r - i, 0, 1);
-    return R * (0.012 + Math.sin(Math.PI * t) * (0.028 + 0.035 * legs[i].ang / Math.PI));
+    return R * (0.012 + Math.sin(Math.PI * t) * (0.03 - 0.008 * legs[i].ang / Math.PI));
   };
   const dirAt = (r: number, out: THREE.Vector3) => {
     const i = Math.min(legs.length - 1, Math.max(0, Math.floor(r))), t = THREE.MathUtils.clamp(r - i, 0, 1);
@@ -196,9 +201,19 @@ export async function createGlobe(landUrl: string, cities: [number, number, numb
     const e = t * t * (3 - 2 * t) * 0.35 + t * 0.65;
     return slerpDir(legs[i].a, legs[i].b, e, out);
   };
-  const routePoint = (r: number, out: THREE.Vector3) => dirAt(r, out).multiplyScalar(R + routeAlt(r));
+  const _sideV = new THREE.Vector3();
+  const routePoint = (r: number, out: THREE.Vector3) => {
+    dirAt(r, out);
+    const i = Math.min(legs.length - 1, Math.max(0, Math.floor(r))), t = THREE.MathUtils.clamp(r - i, 0, 1);
+    // the legs out to Shanghai and back to Toronto share a path over the pole: pull them apart a little
+    if (legs[i].ang > 1.6) {
+      _sideV.crossVectors(legs[i].a, legs[i].b).normalize();
+      out.addScaledVector(_sideV, Math.sin(Math.PI * t) * 0.07 * (i % 2 ? 1 : -1)).normalize();
+    }
+    return out.multiplyScalar(R + routeAlt(r));
+  };
   const RP: number[] = [], RT: number[] = [];
-  const per = 260;
+  const per = 110;
   for (let i = 0; i < legs.length; i++) for (let k = 0; k <= per; k++) {
     const r = i + k / per; routePoint(r, v); RP.push(v.x, v.y, v.z); RT.push(r);
   }
@@ -209,7 +224,7 @@ export async function createGlobe(landUrl: string, cities: [number, number, numb
     transparent: true, depthWrite: false,
     uniforms: { uR: { value: 0 }, uOpacity: { value: 1 }, uPx: { value: 800 } },
     vertexShader: `attribute float aT; uniform float uR; uniform float uPx; varying float vOn; varying float vAhead;
-      void main(){ vOn = step(aT, uR); vAhead = smoothstep(uR+0.6, uR, aT) * (1.0 - vOn); vec4 mv = modelViewMatrix*vec4(position,1.); gl_PointSize = max(1.5, 0.75*uPx/-mv.z); gl_Position = projectionMatrix*mv; }`,
+      void main(){ vOn = step(aT, uR); vAhead = smoothstep(uR+0.6, uR, aT) * (1.0 - vOn); vec4 mv = modelViewMatrix*vec4(position,1.); gl_PointSize = max(2.0, 1.25*uPx/-mv.z); gl_Position = projectionMatrix*mv; }`,
     fragmentShader: `uniform float uOpacity; varying float vOn; varying float vAhead;
       void main(){ vec2 p = gl_PointCoord-0.5; float a = smoothstep(0.5,0.35,length(p));
         vec3 c = mix(vec3(0.94,0.91,0.86), vec3(0.89,0.33,0.23), vOn);
@@ -221,8 +236,8 @@ export async function createGlobe(landUrl: string, cities: [number, number, numb
   // ---- stops: a square marker and a ring that pulses when the plane arrives ----
   const markers = stopsV.map((d, i) => {
     const m = new THREE.Group();
-    const sq = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ color: '#EFE9DC', transparent: true, depthWrite: false }));
-    const ring = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.25, 48), new THREE.MeshBasicMaterial({ color: '#E2553A', transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    const sq = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), new THREE.MeshBasicMaterial({ color: '#EFE9DC', transparent: true, depthWrite: false }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(3.0, 3.6, 64), new THREE.MeshBasicMaterial({ color: '#E2553A', transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     m.add(sq, ring);
     m.position.copy(d).multiplyScalar(R * 1.006);
     m.lookAt(d.clone().multiplyScalar(R * 2));
@@ -239,7 +254,7 @@ export async function createGlobe(landUrl: string, cities: [number, number, numb
     setOpacity(o) {
       op = o;
       dotMat.uniforms.uOpacity.value = o; seaMat.uniforms.uOpacity.value = o; atmoMat.uniforms.uOpacity.value = o;
-      starMat.uniforms.uOpacity.value = o; routeMat.uniforms.uOpacity.value = o;
+      starMat.uniforms.uOpacity.value = o; routeMat.uniforms.uOpacity.value = o * o * o;
       markers.forEach(({ sq, ring }) => { (sq.material as THREE.MeshBasicMaterial).opacity = o; (ring.material as THREE.MeshBasicMaterial).opacity = o; });
       group.visible = o > 0.001;
       dotMat.uniforms.uReveal.value = THREE.MathUtils.clamp(o * 1.4, 0, 1);
@@ -254,7 +269,7 @@ export async function createGlobe(landUrl: string, cities: [number, number, numb
         const since = r - i; // 0 at arrival
         const pulse = since >= -0.02 && since < 0.6 ? (since + 0.02) / 0.62 : -1;
         ring.visible = pulse >= 0;
-        if (pulse >= 0) { ring.scale.setScalar(1 + pulse * 2.4); (ring.material as THREE.MeshBasicMaterial).opacity = op * (1 - pulse); }
+        if (pulse >= 0) { ring.scale.setScalar(0.6 + pulse * 2.2); (ring.material as THREE.MeshBasicMaterial).opacity = op * (1 - pulse); }
       });
     },
     routePoint, routeAlt, dirAt,

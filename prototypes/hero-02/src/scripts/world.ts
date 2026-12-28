@@ -50,7 +50,8 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
   const hemi = new THREE.HemisphereLight('#9db6ff', '#2a1440', 0.9);
   const key = new THREE.DirectionalLight('#dfe6ff', 2.3);
   const warm = new THREE.DirectionalLight('#ffb070', 1.5);
-  planeScene.add(hemi, key, warm, key.target, warm.target);
+  const rim = new THREE.DirectionalLight('#9fc2ff', 2.6);
+  planeScene.add(hemi, key, warm, rim, key.target, warm.target, rim.target);
 
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 6000);
   const plane = createPlane();
@@ -87,22 +88,34 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
   scene.add(trail);
 
   // ---- motes: little squares the camera flies through between scenes ----
-  const MOTES = 520, mp: number[] = [], mr: number[] = [];
+  const MOTES = 380, mp: number[] = [], mr: number[] = [];
   const moteMat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
     uniforms: { uPx: { value: 800 }, uOpacity: { value: 0 } },
     vertexShader: `attribute float aRnd; uniform float uPx; varying float vR; varying float vD;
-      void main(){ vR=aRnd; vec4 mv = modelViewMatrix*vec4(position,1.); vD = -mv.z; gl_PointSize = clamp((0.16+aRnd*aRnd*0.42)*uPx/-mv.z, 1.0, 16.0); gl_Position = projectionMatrix*mv; }`,
+      void main(){ vR=aRnd; vec4 mv = modelViewMatrix*vec4(position,1.); vD = -mv.z; gl_PointSize = clamp((0.08+aRnd*aRnd*0.22)*uPx/-mv.z, 1.0, 7.0); gl_Position = projectionMatrix*mv; }`,
     fragmentShader: `uniform float uOpacity; varying float vR; varying float vD;
       void main(){ vec2 q = abs(gl_PointCoord-0.5)*2.0; float a = 1.0 - smoothstep(0.8,1.0,max(q.x,q.y));
         a *= smoothstep(0.5, 6.0, vD) * smoothstep(420.0, 120.0, vD) * uOpacity;
-        vec3 c = vR < 0.86 ? vec3(0.94,0.91,0.86) : (vR < 0.96 ? vec3(0.94,0.65,0.43) : vec3(0.89,0.33,0.23));
+        vec3 c = vR < 0.9 ? vec3(0.94,0.91,0.86) : vec3(0.94,0.68,0.47);
         if (a < 0.01) discard; gl_FragColor = vec4(c, a*0.85); }`,
   });
   const moteGeo = new THREE.BufferGeometry();
   const motes = new THREE.Points(moteGeo, moteMat);
   motes.frustumCulled = false;
   scene.add(motes);
+  // streaks: each mote is drawn stretched back along the camera's travel, so speed reads as motion blur
+  const streakGeo = new THREE.BufferGeometry();
+  const streakMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { uOpacity: { value: 0 } },
+    vertexShader: `attribute float aT; varying float vT; varying float vD; void main(){ vT=aT; vec4 mv = modelViewMatrix*vec4(position,1.); vD=-mv.z; gl_Position = projectionMatrix*mv; }`,
+    fragmentShader: `uniform float uOpacity; varying float vT; varying float vD; void main(){ float a = (1.0-vT) * smoothstep(0.5,6.0,vD) * smoothstep(420.0,120.0,vD) * uOpacity * 0.55; if(a<0.01) discard; gl_FragColor = vec4(0.94,0.91,0.86,a); }`,
+  });
+  const streaks = new THREE.LineSegments(streakGeo, streakMat);
+  streaks.frustumCulled = false;
+  scene.add(streaks);
+  let streakPos = new Float32Array(0);
+  const lastCam = new THREE.Vector3(); let haveLast = false;
 
   // a soft shadow on the ground under the plane, so it reads against the land dots
   const shadowTex = (() => {
@@ -133,7 +146,7 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
   function buildIntro() {
     const s = S!;
     const pts: [number, number, number][] = s.portrait
-      ? [[s.period.x, s.period.y, 13], [s.w * 0.90, s.h * 0.18, 17], [s.w * 0.93, s.h * 0.34, 21], [s.w * 0.80, s.h * 0.52, 19], [s.w * 0.62, s.h * 0.56, 16], [s.w * 0.56, s.h * 0.50, REST_D]]
+      ? [[s.period.x, s.period.y, 13], [s.w * 0.84, s.h * 0.56, 16], [s.w * 0.84, s.h * 0.30, 21], [s.w * 0.66, s.h * 0.16, 21], [s.w * 0.50, s.h * 0.22, 16], [s.w * 0.50, s.h * 0.34, 13], [s.w * 0.60, s.h * 0.36, REST_D]]
       : (() => {
         const a = s.art;
         const P = [[s.period.x, s.period.y, 13]] as [number, number, number][];
@@ -151,6 +164,7 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
     // arc-length fraction where the curve passes the rest point
     let best = 1e9; restFrac = 0.9;
     for (let i = 0; i <= 600; i++) { const q = introCurve.getPointAt(i / 600); const d = q.distanceTo(last); if (d < best) { best = d; restFrac = i / 600; } }
+    buildScreenPacing();
     buildHeadings();
   }
 
@@ -166,7 +180,7 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
     // never bank more than ~45° away from the hint's up
     const h0 = _x.copy(upHint).addScaledVector(_f, -upHint.dot(_f)).normalize();
     const ang = Math.acos(THREE.MathUtils.clamp(_u.dot(h0), -1, 1));
-    if (ang > 0.78) { const t = 0.78 / ang; _u.lerp(h0, 1 - t).normalize(); _u.addScaledVector(_f, -_u.dot(_f)).normalize(); }
+    if (ang > 0.6) { const t = 0.6 / ang; _u.lerp(h0, 1 - t).normalize(); _u.addScaledVector(_f, -_u.dot(_f)).normalize(); }
     _x.crossVectors(_u, _f).normalize();
     _m.makeBasis(_x, _u, _f);
     return out.setFromRotationMatrix(_m);
@@ -177,8 +191,25 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
   const camPos = v3(), camQuat = new THREE.Quaternion(), look = v3();
   let planeScale = 1, globeOp = 0, moteOp = 0, trailOp = 1, viewShift = 0;
 
+  // the take-off is paced by distance on screen, so the plane never races along one stretch and crawls along another
+  const S_N = 480; const sCum = new Float32Array(S_N + 1); let paced = false;
+  function buildScreenPacing() {
+    const q = v3(); let prev = null as null | { x: number; y: number }; let acc = 0;
+    for (let i = 0; i <= S_N; i++) {
+      introCurve!.getPointAt(i / S_N * restFrac, q); const sp = localToScreen(q);
+      if (prev) acc += Math.hypot(sp.x - prev.x, sp.y - prev.y);
+      sCum[i] = acc; prev = sp;
+    }
+    paced = acc > 20;
+    for (let i = 0; i <= S_N; i++) sCum[i] = paced ? sCum[i] / acc : i / S_N;
+  }
   function introAt(t: number, out: THREE.Vector3) {
-    return introCurve!.getPointAt(THREE.MathUtils.clamp(t, 0, 1) * restFrac, out);
+    if (!paced && S) buildScreenPacing();
+    const x = THREE.MathUtils.clamp(t, 0, 1);
+    let lo = 0, hi = S_N;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (sCum[m] < x) lo = m; else hi = m; }
+    const f2 = sCum[hi] > sCum[lo] ? (x - sCum[lo]) / (sCum[hi] - sCum[lo]) : 0;
+    return introCurve!.getPointAt(((lo + f2) / S_N) * restFrac, out);
   }
   // Screen heading along the intro path, unwrapped so it never jumps by 2π.
   const TH_N = 240;
@@ -218,7 +249,7 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
     // chi: 0 nose right … π nose left, π/2 nose towards us. alpha: tilt of the nose in the screen plane.
     const A = wrapPi(th), B = wrapPi(th - Math.PI), w = chi / Math.PI;
     const alpha = THREE.MathUtils.clamp(A * (1 - w) + B * w, -1.2, 1.2);
-    const bank = THREE.MathUtils.clamp(-rate * 0.09, -0.62, 0.62);
+    const bank = THREE.MathUtils.clamp(-rate * 0.16, -0.55, 0.55);
     qa.setFromAxisAngle(AX_Z, alpha);           // tilt in the screen plane
     qb.setFromAxisAngle(AX_Y, -chi);            // yaw round, through the camera
     qc.setFromAxisAngle(AX_Y, Math.PI / 2);     // model nose (+Z) → screen right (+X)
@@ -277,46 +308,45 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
     if (dive > 0) {
       const d = dive;
       const start = toWorld(planeLocal, v3());
-      const hf = dirWorld(new THREE.Vector3(0, 0, -1)), hu = c0.clone(), hr = dirWorld(new THREE.Vector3(1, 0, 0));
+      const hu = c0.clone();
+      const heroNose = v3().set(0, 0, 1).applyQuaternion(pq); // where the plane is pointing as the dive begins
       const end = globe.routePoint(0, v3());
       const endN = end.clone().normalize();
       const orbit = orbitPose(0, v3(), new THREE.Quaternion());
-      // the plane climbs away to the right, then arcs over and comes down onto the start of the route
-      const p1 = start.clone().addScaledVector(hf, 46).addScaledVector(hu, 16).addScaledVector(hr, 14);
-      // come in along the route's own heading, low over the ground, so the hand-over to the route is seamless
+      // the plane keeps its heading and climbs, then arcs round and comes down onto the start of the route
+      const p1 = start.clone().addScaledVector(heroNose, 40).addScaledVector(hu, 10);
       const routeFwd = globe.routePoint(0.03, v3()).sub(end).normalize();
-      const p2 = end.clone().addScaledVector(routeFwd, -95).addScaledVector(endN, 34);
-      const pk = (d * d * (3 - 2 * d)) * 0.55 + d * 0.45;
+      const p2 = end.clone().addScaledVector(routeFwd, -95).addScaledVector(endN, 55);
+      const pk = (d * d * (3 - 2 * d)) * 0.5 + d * 0.5;
       bez(start, p1, p2, end, pk, pw);
       const a = bez(start, p1, p2, end, Math.max(0, pk - 0.008), v3()), b = bez(start, p1, p2, end, Math.min(1, pk + 0.008), v3());
       if (pk >= 0.992) { a.copy(globe.routePoint(0, v3())); b.copy(globe.routePoint(0.02, v3())); }
-      const upHint = hu.clone().lerp(pw.clone().normalize(), smooth(0.25, 0.8, d)).normalize();
+      const upHint = hu.clone().lerp(pw.clone().normalize(), smooth(0.3, 0.85, d)).normalize();
       const flyQ = orient(a, pw, b, upHint, 0.02, new THREE.Quaternion());
-      pq.slerp(flyQ, smooth(0, 0.16, d));
-      // chase camera: behind and a little above the plane
+      pq.slerp(flyQ, smooth(0, 0.22, d));
+      // camera: first a tracking shot that keeps pace beside the plane (the hero framing, carried along),
+      // then it drifts round behind and above, then it rises into orbit
       const fwd = b.clone().sub(a).normalize();
       const side = v3().crossVectors(fwd, upHint).normalize();
-      const CH = 6.2;
-      // three-quarter view from behind and to the side, so we keep seeing the plane in profile
-      const chasePos = pw.clone().addScaledVector(fwd, -CH * 0.72).addScaledVector(upHint, CH * 0.26).addScaledVector(side, -CH * 0.66);
-      const e1 = easeInOut(smooth(0, 0.38, d)), e2 = easeInOut(smooth(0.36, 1, d));
       const heroCam = cp.clone();
-      // the hero camera first moves along with the plane, then settles into the chase position
-      const carried = heroCam.clone().add(pw).sub(start);
-      cp.copy(carried).lerp(chasePos, e1).lerp(orbit.pos, e2);
-      // aim: from straight ahead (the hero framing) onto the plane, with no swing past it
-      const aim = pw.clone().addScaledVector(fwd, (S.portrait ? 0.5 : 1.6) * e1);
-      const aimUp = hu.clone().lerp(upHint, e1).normalize();
-      cq = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(cp, aim, aimUp)).slerp(orbit.quat, e2);
-      globeOp = smooth(0.3, 0.72, d);
-      moteOp = smooth(0.03, 0.14, d) * (1 - smooth(0.5, 0.75, d));
-      trailOp = 1 - smooth(0.25, 0.45, d);
-      viewShift = smooth(0.55, 1, d);
-      // keep the plane's size on screen continuous while the camera pulls out to the map
+      const off0 = heroCam.clone().sub(start);
+      const CH = 7.0;
+      const offB = v3().addScaledVector(fwd, -0.74).addScaledVector(upHint, 0.34).addScaledVector(side, -0.5).normalize();
+      const sw = easeInOut(smooth(0.16, 0.5, d));
+      const offDir = off0.clone().normalize().lerp(offB, sw).normalize();
+      const offLen = THREE.MathUtils.lerp(off0.length(), CH, sw);
+      const e2 = easeInOut(smooth(0.4, 1, d));
+      const follow = pw.clone().addScaledVector(offDir, offLen);
+      cp.copy(follow).lerp(orbit.pos, e2);
+      cq = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(cp, pw, hu.clone().lerp(upHint, sw).normalize())).slerp(orbit.quat, e2);
+      globeOp = smooth(0.42, 0.78, d);
+      moteOp = smooth(0.16, 0.3, d) * (1 - smooth(0.55, 0.78, d));
+      trailOp = 1 - smooth(0.3, 0.5, d);
+      viewShift = smooth(0.6, 1, d);
+      // the plane's size on screen stays continuous while the camera pulls out to the map
       const dist = cp.distanceTo(pw);
-      const pxChase = planeScale * f / CH;
-      const pxHero = planeScale * f / heroCam.distanceTo(start), pxChase2 = planeScale * f / chasePos.distanceTo(pw);
-      const px = THREE.MathUtils.lerp(THREE.MathUtils.lerp(pxHero, pxChase2, e1), MAP_PX, smooth(0.3, 0.92, d));
+      const pxFollow = planeScale * f / offLen;
+      const px = THREE.MathUtils.lerp(pxFollow, MAP_PX, smooth(0.4, 0.95, d));
       planeScale = px * dist / f;
     }
 
@@ -338,8 +368,8 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
         const L = lift;
         // the camera leans in towards Toronto
         const toronto = globe.stopsV[4];
-        const o2pos = toronto.clone().multiplyScalar(R * 2.15).addScaledVector(new THREE.Vector3(0, -1, 0).projectOnPlane(toronto).normalize(), 40);
-        const o2q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(o2pos, toronto.clone().multiplyScalar(R * 0.7), new THREE.Vector3(0, 1, 0)));
+        const o2pos = toronto.clone().multiplyScalar(R * 1.5).addScaledVector(new THREE.Vector3(0, -1, 0).projectOnPlane(toronto).normalize(), 22);
+        const o2q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(o2pos, toronto.clone().multiplyScalar(R * 0.9), new THREE.Vector3(0, 1, 0)));
         const ck = easeInOut(smooth(0, 0.8, L));
         cp.lerp(o2pos, ck); cq.slerp(o2q, ck);
         viewShift = 1 - smooth(0.2, 0.7, L);
@@ -350,8 +380,10 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
         const tgt = screenToLocal(h.x, h.y, D).applyMatrix4(camera.matrixWorld);
         const camR = v3().set(1, 0, 0).applyQuaternion(cq), camU = v3().set(0, 1, 0).applyQuaternion(cq), camF = v3().set(0, 0, -1).applyQuaternion(cq);
         const start = globe.routePoint(4, v3());
-        const p1 = start.clone().addScaledVector(start.clone().normalize(), 40).addScaledVector(camR, -10);
-        const p2 = tgt.clone().addScaledVector(camF, 30).addScaledVector(camR, -12).addScaledVector(camU, -6);
+        // keep the swing inside the frame on narrow screens
+        const wide = Math.min(1, (S.w / S.h) * 0.9);
+        const p1 = start.clone().addScaledVector(start.clone().normalize(), 26).addScaledVector(camR, -6 * wide);
+        const p2 = tgt.clone().addScaledVector(camF, 24).addScaledVector(camR, -7 * wide).addScaledVector(camU, -4);
         const pk = easeInOut(smooth(0.05, 0.92, L));
         bez(start, p1, p2, tgt, pk, pw);
         const a2 = bez(start, p1, p2, tgt, Math.max(0, pk - 0.01), v3()), b2 = bez(start, p1, p2, tgt, Math.min(1, pk + 0.01), v3());
@@ -362,7 +394,7 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
         // keep the plane's size on screen continuous: map size → a little bigger mid-flight → the Highlights size
         const px = THREE.MathUtils.lerp(MAP_PX, h.len, smooth(0.6, 0.95, L)) * (1 + 0.6 * Math.sin(Math.PI * smooth(0.1, 0.85, L)));
         planeScale = px * cp.distanceTo(pw) / f;
-        globeOp = 1 - smooth(0.3, 0.58, L);
+        globeOp = 1 - smooth(0.22, 0.45, L);
         moteOp = smooth(0.1, 0.25, L) * (1 - smooth(0.55, 0.8, L));
       }
     }
@@ -387,7 +419,7 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
   function orbitPose(r: number, outPos: THREE.Vector3, outQ: THREE.Quaternion) {
     const dir = globe.dirAt(Math.max(0, r - 0.02), v3());
     const north = new THREE.Vector3(0, 1, 0).projectOnPlane(dir).normalize();
-    const pos = dir.clone().addScaledVector(north, -0.36).normalize().multiplyScalar(R * 3.75 * (S && S.portrait ? Math.max(1, (S.h / S.w) * 0.62) : 1));
+    const pos = dir.clone().addScaledVector(north, -0.16).normalize().multiplyScalar(R * 3.75 * (S && S.portrait ? Math.max(1, (S.h / S.w) * 1.12) : 1));
     outPos.copy(pos);
     const up = north.clone();
     outQ.setFromRotationMatrix(new THREE.Matrix4().lookAt(pos, dir.clone().multiplyScalar(R * 0.55), up));
@@ -448,6 +480,11 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
     state = saved;
     moteGeo.setAttribute('position', new THREE.Float32BufferAttribute(mp, 3));
     moteGeo.setAttribute('aRnd', new THREE.Float32BufferAttribute(mr, 1));
+    const n = mp.length / 3;
+    streakPos = new Float32Array(n * 6);
+    const at = new Float32Array(n * 2); for (let i = 0; i < n; i++) at[i * 2 + 1] = 1;
+    streakGeo.setAttribute('position', new THREE.BufferAttribute(streakPos, 3));
+    streakGeo.setAttribute('aT', new THREE.BufferAttribute(at, 1));
   }
 
   function resize(info: ScreenInfo) {
@@ -472,24 +509,39 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
     key.position.copy(camPos).add(v3().set(-60, 90, 40).applyQuaternion(camQuat)); key.target.position.copy(look);
     warm.position.copy(camPos).add(v3().set(70, -60, 10).applyQuaternion(camQuat)); warm.target.position.copy(look);
     hemi.position.copy(look).add(plane.root.position.clone().normalize().multiplyScalar(10));
+    rim.position.copy(look).add(v3().set(20, 40, -120).applyQuaternion(camQuat)); rim.target.position.copy(look);
     plane.update(time, planeScale);
     updateTrail(dt);
     trailMat.uniforms.uOpacity.value = trailOp;
     trailMat.uniforms.uPx.value = f * renderer.getPixelRatio();
     trailMat.uniforms.uSize.value = 0.07;
     moteMat.uniforms.uOpacity.value = moteOp;
+    streakMat.uniforms.uOpacity.value = moteOp;
+    if (moteOp > 0.001 && streakPos.length) {
+      // stretch each mote back along the camera's movement this frame
+      const vel = haveLast ? camPos.clone().sub(lastCam) : v3();
+      const len = Math.min(14, vel.length() * 2.2);
+      const back = vel.lengthSq() > 1e-8 ? vel.normalize().multiplyScalar(-len) : v3();
+      for (let i = 0, n = mp.length / 3; i < n; i++) {
+        const x = mp[i * 3], y = mp[i * 3 + 1], z = mp[i * 3 + 2];
+        streakPos[i * 6] = x; streakPos[i * 6 + 1] = y; streakPos[i * 6 + 2] = z;
+        streakPos[i * 6 + 3] = x + back.x; streakPos[i * 6 + 4] = y + back.y; streakPos[i * 6 + 5] = z + back.z;
+      }
+      (streakGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+    }
+    lastCam.copy(camPos); haveLast = true;
     moteMat.uniforms.uPx.value = f * renderer.getPixelRatio();
     globe.setPx(f * renderer.getPixelRatio());
     {
       const cd = camPos.clone().normalize();
       const left = v3().set(-1, 0, 0).applyQuaternion(camQuat), up = v3().set(0, 1, 0).applyQuaternion(camQuat);
-      globe.sun.copy(cd.multiplyScalar(0.62).addScaledVector(left, 0.62).addScaledVector(up, 0.38)).normalize();
+      globe.sun.copy(cd.multiplyScalar(0.34).addScaledVector(left, 0.85).addScaledVector(up, 0.3)).normalize();
     }
     globe.setOpacity(globeOp);
     globe.setRoute(state.route + (state.dive >= 1 ? 0 : -1), time);
     // shift the Earth to the right where the words sit on the left
     // shift the Earth: to the right of the words on wide screens, up above them on phones
-    const sx = S && S.textLeft ? -0.19 * S.w * viewShift : 0, sy = S && !S.textLeft ? 0.2 * S.h * viewShift : 0;
+    const sx = S && S.textLeft ? -0.19 * S.w * viewShift : 0, sy = S && !S.textLeft ? 0.17 * S.h * viewShift : 0;
     if (S) { if (Math.abs(sx) + Math.abs(sy) > 0.5) camera.setViewOffset(S.w, S.h, sx, sy, S.w, S.h); else camera.clearViewOffset(); }
     renderer.clear();
     renderer.render(scene, camera);
