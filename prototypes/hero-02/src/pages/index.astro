@@ -55,7 +55,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
             <img src={`${base}assets/hero-b.webp`} srcset={`${base}assets/hero-b-1280.webp 1280w, ${base}assets/hero-b.webp 2560w`} sizes="max(100vw, 178svh)" width="2560" height="1440" fetchpriority="high" alt="Ye sits at her desk at night, her face lit by a lamp, looking past the window towards the Toronto skyline and the CN Tower." />
           </div>
           <div class="rest" id="rest" style="left:93%; top:10.5%"></div>
-          <div class="far" id="far" style="left:122%; top:-4%"></div>
+          <div class="far" id="far" style="left:98%; top:1.5%"></div>
         </div>
 
         <div class="copy" id="copy">
@@ -123,6 +123,11 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
           <button class="mq" id="mq" type="button" aria-pressed="false">Pause</button>
         </section>
 
+        <canvas class="space" id="space" aria-hidden="true"></canvas>
+        <div class="cplane" id="cplane" aria-hidden="true">
+          <svg class="cp-side" viewBox="0 0 64 28"><path d="M2 15 C8 12 40 11 52 11 C58 11 62 13 62 15 C62 17 58 18 52 18 L22 18 L12 26 L7 26 L12 18 L6 18 L2 23 L0 23 L2 16 Z M30 11 L22 2 L27 2 L40 11 Z" fill="#EFE9DC" /><circle cx="25" cy="3.5" r="2.2" fill="#E2553A" /></svg>
+          <svg class="cp-top" viewBox="-17 -12 34 24"><path d="M-14 -2 L13 -1.6 L16 0 L13 1.6 L-14 2 Z M1 -1 L-6 -11 L-2 -11 L6 -1 Z M1 1 L-6 11 L-2 11 L6 1 Z M-11 -1 L-15 -6 L-12.5 -6 L-8 -1 Z" fill="#EFE9DC" /></svg>
+        </div>
         <div class="grain" aria-hidden="true"></div>
         <p class="hint" id="hint">Scroll</p>
       </div>
@@ -143,14 +148,16 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     .skip { position: fixed; left: 12px; top: -60px; z-index: 50; background: var(--cream); color: var(--navy); padding: 8px 12px; }
     .skip:focus { top: 12px; }
     .hero { height: calc(1000 * var(--vh)); position: relative; }
-    .stage { position: sticky; top: 0; height: calc(100 * var(--vh)); overflow: hidden; }
+    .stage { position: sticky; top: 0; height: calc(100 * var(--vh)); overflow: hidden; background: #033da0; }
     /* The scene keeps the illustration's 16:9 frame and covers the viewport. */
     .scene, .fly { position: absolute; left: 50%; top: 50%; width: max(calc(100 * var(--vw)), calc(100 * var(--vh) * 16 / 9)); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); container-type: inline-size; }
     .fly { z-index: 6; pointer-events: none; }
     .layer { position: absolute; inset: 0; will-change: transform; }
+    /* Soft top and right edges: when the camera follows the plane past them, the art melts into the stage's sky. */
+    .bg, .mullion { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6%), linear-gradient(to left, transparent, #000 4%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 6%), linear-gradient(to left, transparent, #000 4%); mask-composite: intersect; }
     .layer img { width: 100%; height: 100%; display: block; }
     .rest, .far, .rest-m, .far-m { position: absolute; width: 1px; height: 1px; }
-    .rest-m { left: calc(86 * var(--vw)); top: calc(6.5 * var(--vh)); } .far-m { left: calc(130 * var(--vw)); top: calc(2 * var(--vh)); }
+    .rest-m { left: calc(86 * var(--vw)); top: calc(6.5 * var(--vh)); } .far-m { left: calc(96 * var(--vw)); top: calc(2 * var(--vh)); }
     .trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
     .trail path { fill: none; stroke: var(--cream); stroke-width: max(3px, 0.3cqw); stroke-linecap: round; stroke-dasharray: 0.01 max(10px, 1cqw); opacity: .8; filter: url(#print); }
     .plane { position: absolute; left: 0; top: 0; width: max(46px, 3.8cqw); height: auto; overflow: visible; transform-origin: 50% 50%; filter: url(#print) drop-shadow(0 0 0.6cqw rgba(240,167,111,.35)); opacity: 0; }
@@ -195,6 +202,10 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     .nav a:hover { color: var(--orange); }
     .nav a:focus-visible, .skip:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 
+    .space { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 8; pointer-events: none; opacity: 0; }
+    .cplane { position: absolute; left: 0; top: 0; width: 48px; height: 48px; margin: -24px 0 0 -24px; z-index: 9; pointer-events: none; perspective: 300px; opacity: 0; will-change: transform; filter: drop-shadow(0 0 8px rgba(240,167,111,.55)); }
+    .cplane svg { position: absolute; left: 0; top: 50%; width: 100%; height: auto; transform-origin: 50% 50%; backface-visibility: hidden; }
+    .cplane .cp-side { margin-top: -21%; } .cplane .cp-top { margin-top: -35%; }
     .route { position: absolute; inset: 0; z-index: 7; background: var(--cobalt); opacity: 0; visibility: hidden; }
     #globe { position: absolute; inset: 0; width: 100%; height: 100%; }
     @media (min-aspect-ratio: 4/5) { .route::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,15,51,.8) 22%, rgba(11,15,51,0) 55%); pointer-events: none; } .sum { z-index: 1; } }
@@ -292,6 +303,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
       return u <= 1 ? q(P0, ctrlA(), P1, u) : q(P1, ctrlB(), P2, u - 1);
     }
     const state = { u: 0, scale: 1 };
+    const cam = { k: 0 }; // camera follow progress, 0 → 1
     function drawTrail() {
       const n = 48, end = state.u; let d = '';
       for (let i = 0; i <= n; i++) { const p = pointAt((end * i) / n); d += (i ? ' L ' : 'M ') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }
@@ -314,10 +326,87 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     const skip = () => { if (intro.progress() < 1) intro.progress(1); };
     ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(e => addEventListener(e, skip, { once: true, passive: true }));
 
+    // ---- Camera that follows the plane: the room slides away as the camera tilts up after it ----
+    const stage = document.querySelector('.stage') as HTMLElement;
+    let camFrom = { x: 0, y: 0 };
+    const smooth = (k: number) => k * k * (3 - 2 * k);
+    function follow() {
+      const k = cam.k;
+      const sw = stage.clientWidth, sh = stage.clientHeight, bw = scene.offsetWidth, bh = scene.offsetHeight;
+      const p = pointAt(state.u);
+      const s = 1 + 2.3 * Math.pow(k, 1.3);
+      const e = smooth(Math.min(1, k * 1.15));
+      const tx = camFrom.x + ((portrait.matches ? 0.5 : 0.58) * sw - camFrom.x) * e, ty = camFrom.y + (0.42 * sh - camFrom.y) * e;
+      let X = tx - sw / 2 - s * (p.x - bw / 2), Y = ty - sh / 2 - s * (p.y - bh / 2);
+      // never show past the left or bottom edge of the illustration (room and skyline)
+      const mx = Math.max(0, (s * bw - sw) / 2), my = Math.max(0, (s * bh - sh) / 2);
+      X = Math.min(mx, X); Y = Math.max(-my, Y); // the sky past the top-right edge is the stage's own sky colour
+      gsap.set('#scene, #fly', { xPercent: -50, yPercent: -50, x: k ? X : 0, y: k ? Y : 0, scale: s, transformOrigin: '50% 50%' });
+    }
+    function startFollow() { // where the plane sits on screen when the camera starts moving
+      const r = plane.getBoundingClientRect(), st = stage.getBoundingClientRect();
+      camFrom = { x: r.left + r.width / 2 - st.left, y: r.top + r.height / 2 - st.top };
+    }
+
+    // ---- Depth: little squares stream past the camera between the scenes ----
+    const space = $('space') as HTMLCanvasElement, sctx = space.getContext('2d')!;
+    const sp = { a: 0, z: 0 };
+    const rnd = ((a) => () => (a = (a * 16807) % 2147483647) / 2147483647)(11);
+    const motes = Array.from({ length: 320 }, () => ({ x: rnd() * 2.4 - 1.2, y: rnd() * 2.4 - 1.2, z: rnd(), c: rnd() }));
+    function drawSpace() {
+      const w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+      if (space.width !== Math.round(w * dpr)) { space.width = Math.round(w * dpr); space.height = Math.round(h * dpr); }
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.clearRect(0, 0, w, h);
+      space.style.opacity = String(sp.a);
+      if (sp.a < 0.01) return;
+      const cx = w * 0.55, cy = h * 0.45, m = Math.max(w, h);
+      for (const o of motes) {
+        const d = 1 - ((o.z + sp.z) % 1); // 1 far … 0 at the camera
+        if (d < 0.04) continue;
+        const f = 0.16 / d, x = cx + o.x * m * f, y = cy + o.y * m * f;
+        if (x < -40 || y < -40 || x > w + 40 || y > h + 40) continue;
+        const size = Math.min(44, 10 * f * (m / 1000));
+        sctx.globalAlpha = Math.min(1, (1 - d) * 1.6) * (d < 0.12 ? d / 0.12 : 1);
+        sctx.fillStyle = o.c < 0.7 ? '#EFE9DC' : o.c < 0.9 ? '#F0A76F' : '#E2553A';
+        sctx.fillRect(x - size / 2, y - size / 2, size, size);
+      }
+      sctx.globalAlpha = 1;
+    }
+
+    // ---- The hand-off plane: carries the plane from one scene to the next, turning from side view to top view ----
+    const cplane = $('cplane'), cpSide = cplane.querySelector('.cp-side') as SVGElement, cpTop = cplane.querySelector('.cp-top') as SVGElement;
+    const hand = { t: 0, on: 0, leg: 0 }; // leg 0: sky → globe, leg 1: globe → Highlights
+    let legA = { x: 0, y: 0, a: 0, size: 48 };
+    function wplaneTarget() {
+      const st = stage.getBoundingClientRect(), r = rail.getBoundingClientRect();
+      return { x: r.left - st.left + mq.planeX, y: r.top - st.top + 6 + 9, a: 0, size: 44 };
+    }
+    function grabSide() { // the hero plane's current place on screen
+      const r = plane.getBoundingClientRect(), st = stage.getBoundingClientRect();
+      const m = (gsap.getProperty(plane, 'rotation') as number) || 0;
+      return { x: r.left + r.width / 2 - st.left, y: r.top + r.height / 2 - st.top, a: m, size: Math.max(40, Math.min(90, r.width)) };
+    }
+    function drawHand() {
+      cplane.style.opacity = hand.on > 0.5 ? '1' : '0';
+      if (hand.on <= 0.5) return;
+      const t = hand.t, e = t < .5 ? 4 * t ** 3 : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const g = globe.plane, G = { x: g.x, y: g.y, a: g.a, size: g.size };
+      const A = hand.leg === 0 ? legA : G, B = hand.leg === 0 ? G : wplaneTarget();
+      // an arc: rises towards the camera mid-flight
+      const lift = Math.sin(Math.PI * t);
+      const x = A.x + (B.x - A.x) * e, y = A.y + (B.y - A.y) * e - lift * stage.clientHeight * 0.08;
+      let da = B.a - A.a; while (da > 180) da -= 360; while (da < -180) da += 360;
+      const ang = A.a + da * e, size = (A.size + (B.size - A.size) * e) * (1 + lift * 0.9);
+      const flip = hand.leg === 0 ? e : 1 - e; // 0 side view → 1 top view
+      cplane.style.width = cplane.style.height = size + 'px'; cplane.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`;
+      cplane.style.transform = `translate(${x}px,${y}px) rotate(${ang}deg)`;
+      cpSide.style.transform = `rotateX(${flip * 180}deg)`; cpTop.style.transform = `rotateX(${(flip - 1) * 180}deg)`;
+    }
+
     const globe = createGlobe($('globe') as HTMLCanvasElement, JSON.parse($('globeData').textContent!));
     const wordEls = [...document.querySelectorAll<HTMLElement>('#words li')];
     function drawGlobe() {
-      globe.draw();
+      globe.draw(); drawHand();
       const r = globe.state.route;
       let last = -1;
       wordEls.forEach((li, i) => { const on = r >= Number(li.dataset.at) && globe.state.route > 0.0001 || (i === 0 && r > 0.0001); li.classList.toggle('on', on); if (on) last = i; });
@@ -391,28 +480,46 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
           snap: R ? { snapTo: 'labels', duration: 0.01 } : undefined },
         defaults: { ease: 'none' },
       });
-      // Beat 1 · hold on the hero, then push towards the window sky while the plane leaves
+      // Beat 1 · the camera tilts up after the plane; the room slides away and the sky opens into depth
       tl.addLabel('hero', 0)
         .to('#hint', { autoAlpha: 0, duration: 0.2 }, 0.1)
-        .to('#copy', { autoAlpha: 0, y: R ? 0 : -40, duration: 0.7 }, 1)
-        .to('#bg, #mullion', { scale: R ? 1 : 2.6, transformOrigin: '70% 30%', duration: 2.2, ease: 'power1.in' }, 1)
-        .to(state, { u: 2, scale: 0.85, duration: 1.6, ease: 'power1.in', onUpdate: drawTrail }, 1.1)
-      // Beat 2 · through the sky: the room gives way to the globe, which pulls back into view
-        .to('#route', { autoAlpha: 1, duration: 0.6 }, 2.7)
-        .fromTo(globe.state, { zoom: R ? 1.1 : 4, route: 0 }, { zoom: 1.1, duration: 1.3, ease: 'power2.out', onUpdate: drawGlobe }, 2.7)
-        .to('#scene, #fly', { autoAlpha: 0, duration: 0.4 }, 3.1)
+        .to('#copy', { autoAlpha: 0, y: R ? 0 : -40, duration: 0.6 }, 1)
+        .add(() => { startFollow(); }, 0.99)
+        .to(cam, { k: R ? 0 : 1, duration: 1.8, ease: 'sine.inOut', onUpdate: follow }, 1)
+        .to(state, { u: 2, scale: 0.42, duration: 1.8, ease: 'sine.inOut', onUpdate: () => { drawTrail(); follow(); } }, 1)
+        .to(sp, { a: R ? 0 : 1, duration: 0.7, ease: 'power1.in', onUpdate: drawSpace }, 2.0)
+        .to(sp, { z: R ? 0 : 1.4, duration: 2.6, ease: 'power1.inOut', onUpdate: drawSpace }, 1.9)
+      // Beat 2 · the plane flies out of the sky and down onto the globe, turning from side view to top view
+        .add(() => { legA = grabSide(); hand.leg = 0; }, 2.79)
+        .set(hand, { on: R ? 0 : 1, leg: 0, onComplete: drawHand }, 2.8)
+        .set('#plane, #trail', { autoAlpha: 0 }, 2.8)
+        .to('#route', { autoAlpha: 1, duration: 0.45 }, 2.8)
+        .fromTo(globe.state, { zoom: R ? 1.1 : 5, route: 0, plane: 0 }, { zoom: 1.1, duration: 1.1, ease: 'power2.out', onUpdate: drawGlobe }, 2.8)
+        .to('#scene, #fly', { autoAlpha: 0, duration: 0.3 }, 2.95)
+        .fromTo(hand, { t: 0 }, { t: 1, duration: 1.1, ease: 'none', onUpdate: drawHand }, 2.8)
+        .to(sp, { a: 0, duration: 0.6, onUpdate: drawSpace }, 3.3)
+        .set(globe.state, { plane: 1, onComplete: drawGlobe }, 3.9)
+        .set(hand, { on: 0, onComplete: drawHand }, 3.9)
         .addLabel('route', 4)
       // Beat 3 · the route lights up, Changzhou to Toronto
         .to(globe.state, { route: 4, duration: 3, ease: 'sine.inOut', onUpdate: drawGlobe }, 4)
       // Beat 4 · the words add up, then push into Toronto
         .to('#eq', { autoAlpha: 1, duration: 0.3 }, 7.0)
         .addLabel('sum', 7.3)
-        .to(globe.state, { zoom: R ? 1.1 : 7, duration: 1, ease: 'power2.in', onUpdate: drawGlobe }, 7.6)
-        .to('#sum', { autoAlpha: 0, duration: 0.3 }, 8.0)
-        .to('#route', { autoAlpha: 0, duration: 0.25 }, 8.2)
-        .fromTo('#work', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 8.45)
-        .from('#track', { y: R ? 0 : 40, duration: 0.5, ease: 'power2.out' }, 8.45)
-        .fromTo(mq, { enter: 0 }, { enter: 1, duration: 0.45, ease: 'power2.out', onUpdate: renderMq }, 8.45)
+      // Beat 5 · push into Toronto; the plane lifts off the globe towards the camera and lands in Highlights
+        .to(globe.state, { zoom: R ? 1.1 : 6, duration: 0.9, ease: 'power2.in', onUpdate: drawGlobe }, 7.6)
+        .to('#sum', { autoAlpha: 0, duration: 0.3 }, 7.7)
+        .set(globe.state, { plane: 0 }, 7.85)
+        .set(hand, { on: R ? 0 : 1, leg: 1, t: 0, onComplete: drawHand }, 7.85)
+        .to(hand, { t: 1, duration: 1.0, ease: 'none', onUpdate: drawHand }, 7.85)
+        .to(sp, { a: R ? 0 : 1, duration: 0.3, onUpdate: drawSpace }, 7.85)
+        .to(sp, { z: R ? 0 : 2.4, duration: 1.0, ease: 'power1.inOut', onUpdate: drawSpace }, 7.85)
+        .to('#route', { autoAlpha: 0, duration: 0.35 }, 8.25)
+        .fromTo('#work', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 }, 8.35)
+        .from('#track', { y: R ? 0 : 60, scale: R ? 1 : 0.94, duration: 0.5, ease: 'power2.out' }, 8.35)
+        .to(sp, { a: 0, duration: 0.3, onUpdate: drawSpace }, 8.55)
+        .fromTo(mq, { enter: 0 }, { enter: 1, duration: 0.02, onUpdate: renderMq }, 8.84)
+        .set(hand, { on: 0, onComplete: drawHand }, 8.86)
         .addLabel('work', 8.9)
         .to({}, { duration: 0.8 }, 8.9)
         .to({}, { duration: 0.2 });

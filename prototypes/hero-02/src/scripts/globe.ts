@@ -11,7 +11,8 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData) {
   const ctx = canvas.getContext('2d')!;
   const proj = geoOrthographic().clipAngle(90);
   const legs = data.stops.slice(0, -1).map((s, i) => geoInterpolate(s, data.stops[i + 1]));
-  const state = { zoom: 1, route: 0 };
+  const state = { zoom: 1, route: 0, plane: 1 };
+  const last = { x: 0, y: 0, a: 0, size: 32 };
   let w = 0, h = 0, dpr = 1;
 
   const planeAt = (t: number) => {
@@ -76,11 +77,12 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData) {
     });
 
     // the plane from the hero, now seen from above
-    if (state.route > 0.001 && state.route < 3.995) {
-      const p = proj(plane)!, q = proj(planeAt(Math.min(4, state.route + 0.01)))!;
-      if (p && q) {
-        const a = Math.atan2(q[1] - p[1], q[0] - p[0]);
-        const k = Math.max(1, Math.min(1.8, R / 280));
+    {
+      const p = proj(plane)!, q = state.route < 3.99 ? proj(planeAt(Math.min(4, state.route + 0.01)))! : null, o = proj(planeAt(Math.max(0, state.route - 0.01)))!;
+      const k = Math.max(1, Math.min(1.8, R / 280));
+      const a = p && q ? Math.atan2(q[1] - p[1], q[0] - p[0]) : p && o ? Math.atan2(p[1] - o[1], p[0] - o[0]) : 0;
+      if (p) { last.x = p[0]; last.y = p[1]; last.a = a * 180 / Math.PI; last.size = 32 * k; }
+      if (p && state.plane > 0.5) {
         ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(a); ctx.scale(k, k);
         ctx.fillStyle = CREAM; ctx.shadowColor = 'rgba(240,167,111,.5)'; ctx.shadowBlur = 8;
         ctx.beginPath();
@@ -94,5 +96,5 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData) {
   }
 
   new ResizeObserver(resize).observe(canvas);
-  return { state, draw, resize };
+  return { state, draw, resize, plane: last };
 }
