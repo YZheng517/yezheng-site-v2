@@ -12,7 +12,14 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--cream);font:16px/1.5 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif}
 .d{font-family:'Anybody','Helvetica Neue',Arial,sans-serif;font-stretch:125%;font-weight:820;letter-spacing:-.025em}
-.bg{position:fixed;inset:0;background:radial-gradient(80% 60% at 50% 38%,#18237a 0%,#0c1140 55%,#070a24 100%)}
+.bg{position:fixed;inset:0;background:radial-gradient(90% 70% at 50% 30%,#1a2685 0%,#0d1245 50%,#060820 100%)}
+.stars{position:fixed;left:0;top:0;width:2px;height:2px;border-radius:50%;will-change:transform;pointer-events:none}
+.stars.b{width:3px;height:3px}
+.route{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;opacity:.35;will-change:transform}
+.glow{position:fixed;left:0;top:0;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(240,167,111,.16),rgba(240,167,111,0));mix-blend-mode:screen;will-change:transform;z-index:1}
+.panel::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");mix-blend-mode:multiply;opacity:.22}
+.panel::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(40% 50% at var(--hx,30%) var(--hy,20%),rgba(255,255,255,.16),rgba(255,255,255,0) 70%);opacity:var(--sh,0);transition:opacity .4s}
+.trail{position:absolute;left:0;top:0;height:0;border-top:2px dotted rgba(239,233,220,.55);transform-origin:left;pointer-events:none}
 .grain{position:fixed;inset:-50%;pointer-events:none;z-index:90;opacity:.2;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 
 /* top bar */
@@ -29,7 +36,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 .stage{position:fixed;left:0;right:0;top:0;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
 .stage.drag{cursor:grabbing}
 .ring{position:absolute;left:50%;top:var(--cy)}
-.panel{position:absolute;left:0;top:0;width:var(--W);height:calc(var(--W) * .625);margin-left:calc(var(--W) / -2);margin-top:calc(var(--W) * -.3125);backface-visibility:hidden;overflow:hidden;border-radius:12px;box-shadow:0 40px 80px -20px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08);outline:none}
+.panel{position:absolute;left:0;top:0;width:var(--W);height:calc(var(--W) * .625);margin-left:calc(var(--W) / -2);margin-top:calc(var(--W) * -.3125);backface-visibility:hidden;overflow:hidden;border-radius:12px;box-shadow:14px 16px 0 rgba(3,5,22,.55),0 40px 80px -20px rgba(0,0,0,.55);outline:none}
 .prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(239,233,220,.55);transform-origin:left;animation:prog 7s linear infinite}
 .s2 .prog{background:rgba(11,15,51,.4)}
 @keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -40,7 +47,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 /* info */
 .info{position:fixed;z-index:50;left:50%;transform:translateX(-50%);width:min(760px,calc(100vw - 32px));text-align:center;top:var(--it)}
 .info .k{font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
-.info h2{margin:10px 0 12px;font-size:clamp(26px,2.9vw,42px);line-height:1.05;filter:url(#print);text-wrap:balance}
+.info h2{margin:10px 0 12px;font-size:clamp(26px,2.9vw,42px);line-height:1.05;filter:url(#print);text-wrap:balance;text-shadow:2px 2px 0 rgba(226,85,58,.65)}
 .info p{margin:0 auto;max-width:600px;opacity:.82;line-height:1.6;text-wrap:pretty}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;margin-top:14px;font-weight:700;font-size:13px;letter-spacing:.02em;opacity:.95}
 .chips span:not(:last-child)::after{content:'·';margin:0 10px;color:var(--orange)}
@@ -80,7 +87,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 .s1 .tile u{position:static;display:block;height:1.2cqw;margin-top:1.4cqw;background:rgba(11,15,51,.18);text-decoration:none;border-radius:2px}
 .s1 .ghost{background:none;border:.3cqw dashed rgba(239,233,220,.4);opacity:1!important}
 .s1 .scan{left:0;right:0;top:0;height:.5cqw;background:var(--orange);box-shadow:0 0 2cqw var(--orange);animation:scan 7s ease-in-out infinite both}
-@keyframes scan{0%,6%{opacity:0;transform:translateY(0)}10%{opacity:1}32%{opacity:1;transform:translateY(28cqh)}36%,100%{opacity:0;transform:translateY(28cqh)}}
+@keyframes scan{0%,3%{opacity:0;transform:translateY(0)}6%{opacity:1}22%{opacity:1;transform:translateY(28cqh)}25%,100%{opacity:0;transform:translateY(28cqh)}}
 .s1 .w1{left:25.5cqw;top:47cqh;width:11.5cqw}
 .paused .scan{animation-play-state:paused}
 .s1 .agent{left:39cqw;top:29cqh;width:22cqw;height:22cqw;border-radius:50%;background:var(--orange);color:var(--ink)}
@@ -95,7 +102,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 .s1 .time b{position:relative;font-family:'Anybody',Arial,sans-serif;font-stretch:125%;font-size:4.2cqw}
 .s1 .time .old{opacity:.6}
 .s1 .strike{left:-2%;top:52%;width:104%;height:.5cqw;background:var(--red);transform-origin:left;animation:strike 7s linear infinite both}
-@keyframes strike{0%,62%{transform:scaleX(0)}70%,94%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes strike{0%,44%{transform:scaleX(0)}50%,93%{transform:scaleX(1)}98%,100%{transform:scaleX(0)}}
 
 /* scene 2 */
 .s2{background:var(--orange);color:var(--ink)}
@@ -137,6 +144,9 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="print"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div class="bg"></div>
+<svg class="route" id="route" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 520 C 220 380, 420 120, 1020 90" fill="none" stroke="#EFE9DC" stroke-width="1.4" stroke-dasharray="2 9" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+<div class="stars" id="st1"></div><div class="stars b" id="st2"></div>
+<div class="glow" id="glow"></div>
 <a class="brand" href="#">Ye Zheng</a>
 <nav class="top" aria-label="Highlights">
   <button class="pill" id="pv" type="button" aria-label="Previous highlight">‹</button>
@@ -207,6 +217,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
       <div class="prog"></div></div>
     </article>
 
+    <div class="trail" id="trail"></div>
     <svg class="plane" id="plane" viewBox="0 0 64 28" aria-hidden="true"><path d="M2 15 C8 12 40 11 52 11 C58 11 62 13 62 15 C62 17 58 18 52 18 L22 18 L12 26 L7 26 L12 18 L6 18 L2 23 L0 23 L2 16 Z M30 11 L22 2 L27 2 L40 11 Z" fill="#EFE9DC"/><circle cx="25" cy="3.5" r="2.2" fill="#E2553A"/></svg>
   </div>
 </div>
@@ -229,9 +240,9 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
   ];
   // appear-at-N% keyframes, all fade out at the end of the 3 s loop
   let css = '';
-  for (let n = 0; n <= 90; n++) css += `@keyframes ap${n}{0%,${n}%{opacity:0;transform:translateY(1cqw) scale(.92)}${Math.min(n + 5, 92)}%,92%{opacity:1;transform:none}98%,100%{opacity:0}}`;
-  css += '@keyframes apdots{0%,24%{opacity:0}28%,42%{opacity:1}46%,100%{opacity:0}}';
-  for (let n = 0; n < 10; n++) css += `@keyframes ap0${n}{0%,${n}%{opacity:0;transform:translateY(1cqw)}${n + 5}%,92%{opacity:1;transform:none}98%,100%{opacity:0}}`;
+  for (let n = 0; n <= 90; n++) { const m = Math.round(n * 0.68); css += `@keyframes ap${n}{0%,${m}%{opacity:0;transform:translateY(1cqw) scale(.94)}${m + 4}%,93%{opacity:1;transform:none}98%,100%{opacity:0}}`; }
+  css += '@keyframes apdots{0%,15%{opacity:0}18%,29%{opacity:1}32%,100%{opacity:0}}';
+  for (let n = 0; n < 10; n++) css += `@keyframes ap0${n}{0%,${n}%{opacity:0;transform:translateY(1cqw)}${n + 4}%,93%{opacity:1;transform:none}98%,100%{opacity:0}}`;
   document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
 
   const $ = id => document.getElementById(id);
@@ -253,29 +264,59 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
   }
   let cur = 0, target = 0, shown = -1, flight = null;
   const mod = (a, n) => ((a % n) + n) % n;
-  function place() {
+  // pointer state (−1 … 1), eased
+  let mx = 0, my = 0, tmx = 0, tmy = 0, px = null, pface = 1, hover = -1, pointerIn = false, lx = 0, ly = 0;
+  addEventListener('pointermove', e => { tmx = e.clientX / innerWidth * 2 - 1; tmy = e.clientY / innerHeight * 2 - 1; lx = e.clientX; ly = e.clientY; pointerIn = true; });
+  document.addEventListener('pointerleave', () => { tmx = tmy = 0; pointerIn = false; });
+  panels.forEach((el, i) => { el.addEventListener('pointerenter', () => hover = i); el.addEventListener('pointerleave', () => { if (hover === i) hover = -1; }); });
+  // stars
+  const rnd = (a => () => (a = (a * 16807) % 2147483647) / 2147483647)(7);
+  const stars = (n, a) => Array.from({ length: n }, () => `${Math.round(rnd() * 2000)}px ${Math.round(rnd() * 1200)}px 0 rgba(239,233,220,${(a * (0.4 + rnd() * 0.6)).toFixed(2)})`).join(',');
+  $('st1').style.boxShadow = stars(140, .55); $('st2').style.boxShadow = stars(26, .8);
+  function place(now) {
+    const t = now / 1000;
     panels.forEach((el, i) => {
       const d = mod(i - cur + N / 2, N) - N / 2; // -1.5 … 1.5
-      el.style.transform = `perspective(${P}px) translateZ(${R}px) rotateY(${-d * TH}rad) translateZ(${-R}px)`;
+      const w = Math.max(0, 1 - Math.abs(d)), still = reduce ? 0 : 1;
+      const breathe = Math.sin(t * 2 * Math.PI / 4.5) * 5 * w * still;
+      const tiltX = -my * 3.2 * w * still, tiltY = mx * 5 * w * still;
+      const lift = hover === i && Math.abs(d) > 0.5 ? 0.12 : 0;
+      el.style.transform = `translate3d(${-mx * 14 * still}px,${breathe}px,0) perspective(${P}px) translateZ(${R}px) rotateY(${-d * TH}rad) translateZ(${-R}px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
       el.style.opacity = Math.abs(d) > 1.25 ? '0' : String(1 - Math.max(0, Math.abs(d) - 0.6) * 0.6);
-      el.style.filter = `brightness(${1 - Math.min(1, Math.abs(d)) * 0.55}) saturate(${1 - Math.min(1, Math.abs(d)) * 0.35})`;
+      el.style.filter = `brightness(${1 - Math.min(1, Math.abs(d)) * 0.55 + lift}) saturate(${1 - Math.min(1, Math.abs(d)) * 0.35})`;
       el.style.zIndex = String(10 - Math.round(Math.abs(d) * 3));
       el.querySelector('.scene').classList.toggle('paused', Math.abs(d) > 0.5);
+      if (w > 0.5) { // light follows the pointer across the front panel
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--hx', ((lx - r.left) / r.width * 100) + '%');
+        el.style.setProperty('--hy', ((ly - r.top) / r.height * 100) + '%');
+        el.style.setProperty('--sh', pointerIn && !reduce ? '1' : '0');
+      } else el.style.setProperty('--sh', '0');
     });
-    // plane: rests on the top-left of the front panel; flies across when switching
-    const H = W * 0.625; let x = -W / 2 + 30, y = -H / 2 - 30, face = 1, rot = 0;
+    // background parallax
+    $('st1').style.transform = `translate(${-mx * 10}px,${-my * 6}px)`;
+    $('st2').style.transform = `translate(${-mx * 22}px,${-my * 12}px)`;
+    $('route').style.transform = `translate(${-mx * 16}px,${-my * 8}px)`;
+    $('glow').style.transform = `translate(${lx}px,${ly}px)`; $('glow').style.opacity = pointerIn && !reduce ? '1' : '0';
+    // plane: cruises along the front panel's top edge, drifting towards the pointer; flies across when switching
+    const H = W * 0.625, y0 = -H / 2 - 32, minX = -W / 2 + 10, maxX = W / 2 - 62;
+    let x, y = y0, rot = 0;
     if (flight) {
-      const k = Math.min(1, (performance.now() - flight.t0) / 900), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const k = Math.min(1, (now - flight.t0) / 900), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       x = flight.dir > 0 ? -W / 2 - 60 + e * (W + 120) : W / 2 + 60 - e * (W + 120);
-      y = -H / 2 - 30 - Math.sin(k * Math.PI) * 40; face = flight.dir; rot = Math.cos(k * Math.PI) * -8 * flight.dir;
-      if (k >= 1) { flight.end = true; }
-      if (flight.end && k >= 1) { // land back at the rest spot, facing the flight direction
-        x = flight.dir > 0 ? W / 2 - 82 : -W / 2 + 30; face = flight.dir;
-      }
-    } else if (lastDir < 0) { x = -W / 2 + 30; face = -1; }
-    else if (lastDir > 0 && everFlew) { x = W / 2 - 82; face = 1; }
-    const bob = reduce ? 0 : Math.sin(performance.now() / 520) * 3;
-    plane.style.transform = `translate(${x}px,${y + bob}px) scaleX(${face}) rotate(${rot}deg)`;
+      y = y0 - Math.sin(k * Math.PI) * 40; pface = flight.dir; rot = Math.cos(k * Math.PI) * -8 * flight.dir;
+      px = Math.max(minX, Math.min(maxX, x));
+    } else {
+      const want = pointerIn && !reduce ? Math.max(minX, Math.min(maxX, lx - innerWidth / 2 - 26)) : (px ?? minX + 20);
+      if (px === null) px = minX + 20;
+      const v = (want - px) * 0.06; px += v;
+      if (Math.abs(v) > 0.4) pface = Math.sign(v);
+      x = px; rot = Math.max(-6, Math.min(6, -v * 0.8));
+    }
+    const bob = reduce ? 0 : Math.sin(t * 2 * Math.PI / 2.2) * 3;
+    plane.style.transform = `translate(${x - mx * 14}px,${y + bob}px) scaleX(${pface}) rotate(${rot * pface}deg)`;
+    const tr = $('trail'), tx = -W / 2 - mx * 14, tw = Math.max(0, (pface > 0 ? x : x + 52) - (-W / 2 - mx * 14) - 6);
+    tr.style.transform = `translate(${tx}px,${y + 15 + bob}px)`; tr.style.width = tw + 'px';
   }
   let lastDir = 1, everFlew = false;
   function setInfo() {
@@ -316,7 +357,8 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
     if (!drag) cur += (target - cur) * (reduce ? 1 : 1 - Math.pow(0.0008, dt / 1000));
     else cur = target;
     if (flight && now - flight.t0 > 900) flight = null;
-    place(); setInfo();
+    mx += (tmx - mx) * 0.07; my += (tmy - my) * 0.07;
+    place(now); setInfo();
     requestAnimationFrame(frame);
   }
   addEventListener('resize', size); size(); setInfo(); requestAnimationFrame(frame);
