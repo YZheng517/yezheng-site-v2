@@ -1,0 +1,52 @@
+---
+/** The Reel: one Highlight at a time on a curved carousel (D-038). Driven by scripts/one-take/reel.ts. */
+import type { CollectionEntry } from 'astro:content';
+import ReviewLoop from '../loops/ReviewLoop.astro';
+import AdsLoop from '../loops/AdsLoop.astro';
+import HackathonLoop from '../loops/HackathonLoop.astro';
+
+interface Props { projects: CollectionEntry<'projects'>[] }
+const highlights = Astro.props.projects
+  .filter((p) => p.data.highlight)
+  .sort((a, b) => a.data.highlight!.order - b.data.highlight!.order);
+const loops = { review: ReviewLoop, ads: AdsLoop, hackathon: HackathonLoop } as const;
+const items = highlights.map((p) => {
+  const h = p.data.highlight!;
+  return { k: h.kicker, title: h.title, s: h.short, p: h.detail, t: h.tags, href: p.data.caseStudy === 'none' ? '' : `/work/${p.id}/` };
+});
+const n = String(highlights.length).padStart(2, '0');
+---
+<section class="work" id="work" aria-labelledby="work-title">
+  <h2 id="work-title" class="vh">Highlights</h2>
+  <!-- every Highlight's words, in the HTML for readers without the animation, screen readers and crawlers -->
+  <ol class="vh" aria-label="All highlights">
+    {items.map((it) => (
+      <li>
+        <h3>{it.title}</h3>
+        <p>{it.k}</p>
+        <p>{it.p}</p>
+        {it.href && <a href={it.href}>Case study: {it.title}</a>}
+      </li>
+    ))}
+  </ol>
+  <div class="rbg" aria-hidden="true"></div>
+  <div class="rstars" id="rst1" aria-hidden="true"></div><div class="rstars b" id="rst2" aria-hidden="true"></div>
+  <div class="cursor" id="rcursor" aria-hidden="true"><span id="rcursorTxt">Drag</span></div>
+  <nav class="top" aria-label="Highlights">
+    <button class="pill" id="rpv" type="button" aria-label="Previous highlight">‹</button>
+    <div class="pill count" id="rcount" aria-live="polite">Highlights · 01 of {n}</div>
+    <button class="pill" id="rnx" type="button" aria-label="Next highlight">›</button>
+  </nav>
+  <div class="rstage" id="rstage">
+    <div class="ring" id="ring">
+      {highlights.map((p) => { const Loop = loops[p.data.highlight!.loop]; return <Loop />; })}
+      <div class="trail" id="rtrail"></div>
+      <div class="plane" id="rplane" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="rdots" id="rdots" role="tablist" aria-label="Choose a highlight">
+    {highlights.map((_, i) => <button type="button" aria-label={`Highlight ${i + 1}`}></button>)}
+  </div>
+  <div class="info" id="rinfo" aria-live="polite"></div>
+  <script type="application/json" id="reelData" set:html={JSON.stringify(items)} />
+</section>

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "changzhou", "order": 1, "place": "Changzhou", "lonLat": [119.97, 31.81],
+    "waypoints": [{ "place": "Carbondale, Illinois", "lonLat": [-89.22, 37.73] }],
+    "label": "Changzhou → Carbondale", "skillWord": "Systems",
+    "proof": "An information systems degree, plus an exchange semester in the US.",
+    "tags": ["Databases", "Information management"]
+  },
+  {
+    "id": "new-york", "order": 2, "place": "New York", "lonLat": [-74.0, 40.71],
+    "label": "New York", "skillWord": "Analytics",
+    "proof": "MS in Marketing Intelligence at Fordham.",
+    "tags": ["SQL", "Marketing analytics", "Research"]
+  },
+  {
+    "id": "shanghai", "order": 3, "place": "Shanghai", "lonLat": [121.47, 31.23],
+    "label": "Shanghai", "skillWord": "Launches",
+    "proof": "Client-facing on CPG brands: Kimberly-Clark, Pepsi, McDonald's.",
+    "tags": ["Cross-functional delivery", "Client management", "CPG brands"]
+  },
+  {
+    "id": "toronto", "order": 4, "place": "Toronto", "lonLat": [-79.38, 43.65],
+    "label": "Toronto", "skillWord": "Experiments",
+    "proof": "Personalization, A/B testing and a test roadmap at a big Canadian bank, plus 120+ Google Ads accounts.",
+    "tags": ["Salesforce MCP", "A/B & segmented experiences", "Test roadmap", "Stakeholder management"]
+  }
+]

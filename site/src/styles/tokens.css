@@ -1,0 +1,19 @@
+/* Design tokens, first pass taken from the home prototype. Stage C replaces these with values sampled from the illustration. */
+:root {
+  --cobalt: #1b2a8f;
+  --navy: #0f1440;
+  --night: #0b0f33;
+  --deep: #070a24;
+  --orange: #f0a76f;
+  --red: #e2553a;
+  --cream: #efe9dc;
+  --ink: #151a4a;
+
+  --font-display: 'Anybody Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-text: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--font-text); }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

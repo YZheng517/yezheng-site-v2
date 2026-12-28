@@ -1,0 +1,59 @@
+---
+/** Case Study: one Project told in full, at its own address. */
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../config/site';
+import '../../styles/case-study.css';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', (p) => p.data.caseStudy !== 'none');
+  return projects.map((p) => ({ params: { slug: p.id }, props: { project: p } }));
+}
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const path = `/work/${project.id}/`;
+const order = d.highlight?.order;
+const kicker = [order ? `Case study ${String(order).padStart(2, '0')}` : 'Case study', d.highlight?.kicker.split(' · ').slice(1).join(' · '), d.year].filter(Boolean).join(' · ');
+const schema = [
+  { '@type': 'Article', headline: d.title, description: d.description, datePublished: `${d.year}`, author: { '@id': `${site.url}/#person` }, mainEntityOfPage: new URL(path, site.url).href },
+  { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Work', item: `${site.url}/#work` },
+    { '@type': 'ListItem', position: 3, name: d.title, item: new URL(path, site.url).href },
+  ] },
+];
+---
+<BaseLayout title={`${d.title} · ${site.name}`} description={d.description} path={path} type="article" noindex={d.caseStudy === 'draft'} schema={schema} bodyClass="case">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <clipPath id="torn" clipPathUnits="objectBoundingBox">
+      <path d="M0,0 H1 V0.93 L0.97,0.955 0.94,0.935 0.905,0.965 0.87,0.94 0.84,0.97 0.80,0.945 0.77,0.975 0.73,0.95 0.70,0.97 0.66,0.94 0.63,0.965 0.59,0.945 0.555,0.98 0.52,0.95 0.48,0.97 0.45,0.94 0.41,0.965 0.38,0.95 0.34,0.98 0.30,0.95 0.27,0.97 0.23,0.94 0.20,0.965 0.16,0.95 0.13,0.975 0.09,0.945 0.06,0.97 0.03,0.95 0,0.965 Z" />
+    </clipPath>
+  </svg>
+  <header class="nav"><a class="me" href="/">Ye Zheng</a><nav><a href="/#work">Work</a></nav></header>
+  <main>
+    <section class="top">
+      <div class="top-art">
+        <img src="/assets/hero-b-1280.webp" srcset="/assets/hero-b-1280.webp 1280w, /assets/hero-b.webp 2560w" sizes="100vw" alt="" />
+      </div>
+      <div class="top-copy">
+        <p class="kicker">{kicker}</p>
+        <h1>{d.title}</h1>
+        {d.result && <p class="result"><span class="from">{d.result.from}</span><span class="arrow" aria-hidden="true">→</span><span class="to">{d.result.to}</span><span class="unit">{d.result.unit}</span></p>}
+      </div>
+    </section>
+    <article class="paper">
+      {d.facts.length > 0 && <dl class="facts">{d.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>}
+      <div class="prose"><Content /></div>
+      {d.numbers.length > 0 && (
+        <section class="numbers">
+          <h2>What changed</h2>
+          <div class="big">{d.numbers.map((x) => <div><p class="v">{x.value}</p><p class="l">{x.label}</p></div>)}</div>
+        </section>
+      )}
+      {d.caseStudy === 'draft' && <p class="draft">Draft copy for review.</p>}
+      <nav class="next" aria-label="More work"><a href="/#work">← Back to the work</a></nav>
+    </article>
+  </main>
+</BaseLayout>

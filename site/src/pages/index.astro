@@ -1,0 +1,15 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OneTake from '../components/home/OneTake.astro';
+import { site } from '../config/site';
+
+const stops = await getCollection('stops');
+const projects = await getCollection('projects');
+const home = await getEntry('home', 'en');
+if (!home) throw new Error('Missing home copy for en');
+const copy = home.data;
+---
+<BaseLayout title={site.title} description={site.description} path="/">
+  <OneTake stops={stops} projects={projects} copy={copy} />
+</BaseLayout>

@@ -1,0 +1,83 @@
+---
+/**
+ * The One-Take (GLOSSARY.md): Take-off → Chase → Route → Lift → Reel, one scroll-driven camera move.
+ * Words are all in this HTML; scripts/one-take/main.ts only moves things.
+ */
+import type { CollectionEntry } from 'astro:content';
+import cities from '../../lib/cities.json';
+import Reel from './Reel.astro';
+import '../../styles/one-take.css';
+import '../../styles/reel.css';
+
+interface Props {
+  stops: CollectionEntry<'stops'>[];
+  projects: CollectionEntry<'projects'>[];
+  copy: { hi: string; name: string; role: string; sub: string; formula: string };
+}
+const { copy, projects } = Astro.props;
+const stops = [...Astro.props.stops].sort((a, b) => a.data.order - b.data.order);
+
+// The globe flies every Stop and Waypoint in order; a Stop's words appear just before the Plane reaches it.
+const points: [number, number][] = [];
+const words = stops.map((s, i) => {
+  points.push(s.data.lonLat);
+  const at = i === 0 ? 0 : points.length - 1 - 0.4;
+  s.data.waypoints.forEach((w) => points.push(w.lonLat));
+  return { ...s.data, at };
+});
+const worldData = { cities, stops: points, land: '/assets/land.png' };
+const img = (name: string) => ({ src: `/assets/${name}.webp`, srcset: `/assets/${name}-1280.webp 1280w, /assets/${name}.webp 2560w` });
+---
+<a class="skip" href="#work">Skip to the work</a>
+<header class="nav"><a class="me" href="/">Ye Zheng</a><nav><a href="#work" data-jump="work">Work</a></nav></header>
+
+<div id="scroller">
+<main>
+  <section class="hero" id="hero">
+    <div class="stage">
+      <div class="space" id="space" aria-hidden="true"></div>
+      <div class="frame" id="frameBack" aria-hidden="true">
+        <div class="lyr" id="lyFar"><img {...img('hero-far')} sizes="max(100vw, 178svh)" width="2560" height="1440" fetchpriority="high" alt="" /></div>
+      </div>
+      <canvas class="gl" id="gl" aria-hidden="true"></canvas>
+      <div class="frame" id="frameFront">
+        <div class="lyr" id="lyMid"><img {...img('hero-mid')} sizes="max(100vw, 178svh)" width="2560" height="1440" alt="" /></div>
+        <div class="lyr" id="lyNear"><img {...img('hero-near')} sizes="max(100vw, 178svh)" width="2560" height="1440" alt="Ye sits at her desk at night, her face lit by a lamp, looking past the window towards the Toronto skyline and the CN Tower." /></div>
+      </div>
+
+      <div class="copy" id="copy">
+        <p class="hi">{copy.hi}</p>
+        <h1>{copy.name}<span class="period" id="period">.</span></h1>
+        <p class="role">{copy.role}</p>
+        <p class="sub">{copy.sub}</p>
+      </div>
+      <div class="route" id="route">
+        <div class="sum" id="sum">
+          <h2 class="sum-title">The route so far</h2>
+          <ol class="words" id="words">
+            {words.map((k, i) => (
+              <li data-at={k.at}>
+                <span class="from">{k.label}</span>
+                <span class="w">{i > 0 && <span class="plus" aria-hidden="true">+ </span>}{k.skillWord}</span>
+                <span class="e">{k.proof}</span>
+                <span class="tags">{k.tags.map((t) => <span>{t}</span>)}</span>
+              </li>
+            ))}
+          </ol>
+          <p class="eq" id="eq"><span aria-hidden="true">= </span>{copy.formula}</p>
+        </div>
+      </div>
+
+      <Reel projects={projects} />
+
+      <div class="grain" aria-hidden="true"></div>
+      <p class="hint" id="hint">Scroll</p>
+    </div>
+  </section>
+</main>
+</div>
+
+<script type="application/json" id="worldData" set:html={JSON.stringify(worldData)} />
+<script>
+  import '../../scripts/one-take/main';
+</script>

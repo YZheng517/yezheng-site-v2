@@ -1,0 +1,69 @@
+---
+/**
+ * Every page's <head>, from one place (D-033 checklist).
+ * Pages pass what differs; site-wide facts come from src/config/site.ts.
+ */
+import { site, type Locale } from '../../config/site';
+
+export interface Props {
+  title: string;
+  description: string;
+  /** Path of this page in the default locale, with trailing slash, e.g. "/work/campaign-review-agent/". */
+  path: string;
+  locale?: Locale;
+  /** Locales this page exists in. A Chinese twin is linked only when it exists. */
+  locales?: Locale[];
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  image?: string;
+  /** Extra JSON-LD objects for this page (an Article, a BreadcrumbList). */
+  schema?: Record<string, unknown>[];
+}
+
+const { title, description, path, locale = 'en', locales = ['en'], type = 'website', noindex = false, image = '/og-default.jpg', schema = [] } = Astro.props;
+
+const urlFor = (l: Locale) => new URL(l === 'en' ? path : `/zh${path}`, site.url).href;
+const canonical = urlFor(locale);
+const ogImage = new URL(image, site.url).href;
+const L = site.locales[locale];
+
+const person = {
+  '@type': 'Person',
+  '@id': `${site.url}/#person`,
+  name: site.person.name,
+  url: site.url,
+  jobTitle: site.person.jobTitle,
+  worksFor: { '@type': 'Organization', name: site.person.worksFor },
+  address: { '@type': 'PostalAddress', addressLocality: site.person.city, addressRegion: site.person.region, addressCountry: site.person.country },
+  ...(site.person.sameAs.length ? { sameAs: site.person.sameAs } : {}),
+};
+const website = { '@type': 'WebSite', '@id': `${site.url}/#website`, url: site.url, name: site.name, inLanguage: L.lang, publisher: { '@id': `${site.url}/#person` } };
+const graph = { '@context': 'https://schema.org', '@graph': [person, website, ...schema] };
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+{locales.length > 1 && locales.map((l) => <link rel="alternate" hreflang={site.locales[l].lang} href={urlFor(l)} />)}
+{locales.length > 1 && <link rel="alternate" hreflang="x-default" href={urlFor('en')} />}
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content={L.og} />
+{locales.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={site.locales[l].og} />)}
+<meta name="twitter:card" content="summary_large_image" />
+
+<meta name="theme-color" content={site.themeColor} />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<script type="application/ld+json" set:html={JSON.stringify(graph)} />

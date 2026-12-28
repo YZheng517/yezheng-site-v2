@@ -1,0 +1,26 @@
+{
+  "name": "yezhengmarketing-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "verify": "astro check && astro build && node scripts/verify-head.mjs"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/anybody": "^6.0.1",
+    "@fontsource-variable/hanken-grotesk": "^6.0.1",
+    "astro": "^7.5.3",
+    "gsap": "^3.15.1",
+    "three": "^0.188.0",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "wrangler": "^4.177.0"
+  }
+}

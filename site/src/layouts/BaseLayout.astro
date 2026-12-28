@@ -1,0 +1,23 @@
+---
+import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/hanken-grotesk';
+import '../styles/tokens.css';
+import Head, { type Props as HeadProps } from '../components/layout/Head.astro';
+import PrintFilter from '../components/layout/PrintFilter.astro';
+import { site } from '../config/site';
+
+type Props = HeadProps & { bodyClass?: string };
+const { bodyClass, ...head } = Astro.props;
+const lang = site.locales[head.locale ?? 'en'].lang;
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <Head {...head} />
+  <slot name="head" />
+</head>
+<body class={bodyClass}>
+  <PrintFilter />
+  <slot />
+</body>
+</html>

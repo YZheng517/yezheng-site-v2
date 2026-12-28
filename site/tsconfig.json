@@ -1,0 +1,10 @@
+{
+  "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": {
+    // The One-Take's render loop indexes fixed-size typed arrays and shader uniforms every frame;
+    // this flag turns each of those reads into `T | undefined` without catching real bugs there.
+    "noUncheckedIndexedAccess": false
+  },
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"]
+}
