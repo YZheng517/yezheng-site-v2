@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highlights · Reel</title>
+<meta name="claude:search" content="Concept for a portfolio Highlights section: one project at a time on a curved reel, neighbours bending away on both sides. Each project has a three-second looping animation of how its stack fits together; a small plane flies across when you switch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--cobalt:#1b2a8f;--deep:#070a24;--orange:#F0A76F;--red:#E2553A;--cream:#EFE9DC;--ink:#0b0f33}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--deep);color:var(--cream);font:16px/1.5 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif}
+.d{font-family:'Anybody','Helvetica Neue',Arial,sans-serif;font-stretch:125%;font-weight:820;letter-spacing:-.025em}
+.bg{position:fixed;inset:0;background:radial-gradient(80% 60% at 50% 38%,#18237a 0%,#0c1140 55%,#070a24 100%)}
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:90;opacity:.2;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* top bar */
+.top{position:fixed;z-index:60;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.pill{height:44px;display:flex;align-items:center;gap:10px;padding:0 18px;border-radius:12px;background:rgba(239,233,220,.1);backdrop-filter:blur(8px);font-weight:700;font-size:14px;color:var(--cream);border:0;font-family:inherit}
+.pill.count{min-width:220px;justify-content:center;background:var(--cream);color:var(--deep)}
+button.pill{cursor:pointer;width:44px;padding:0;justify-content:center;font-size:18px}
+button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.brand{position:fixed;z-index:60;top:28px;left:clamp(16px,3vw,40px);font-weight:800;font-size:15px;color:var(--cream);text-decoration:none}
+
+/* reel */
+.stage{position:fixed;left:0;right:0;top:0;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
+.stage.drag{cursor:grabbing}
+.ring{position:absolute;left:50%;top:var(--cy)}
+.panel{position:absolute;left:0;top:0;width:var(--W);height:calc(var(--W) * .625);margin-left:calc(var(--W) / -2);margin-top:calc(var(--W) * -.3125);backface-visibility:hidden;overflow:hidden;border-radius:6px;box-shadow:0 30px 60px rgba(0,0,0,.45);outline:none}
+.panel:focus-visible{box-shadow:0 0 0 3px var(--orange)}
+.plane{position:absolute;left:0;top:0;width:52px;pointer-events:none;filter:drop-shadow(0 0 10px rgba(240,167,111,.6));z-index:5}
+
+/* info */
+.info{position:fixed;z-index:50;left:50%;transform:translateX(-50%);width:min(760px,calc(100vw - 32px));text-align:center;top:var(--it)}
+.info .k{font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--orange)}
+.info h2{margin:6px 0 8px;font-size:clamp(26px,3.3vw,46px);line-height:1.02;filter:url(#print)}
+.info p{margin:0 auto;max-width:620px;opacity:.9}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;margin-top:12px;font-weight:800;font-size:14px}
+.chips span:not(:last-child)::after{content:'·';margin:0 10px;color:var(--orange)}
+.row{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--cream);color:var(--deep);font-weight:800;font-size:15px;text-decoration:none}
+.cta[aria-disabled="true"]{opacity:.55}
+.info.swap{animation:swap .45s ease}
+@keyframes swap{0%{opacity:0;transform:translate(-50%,10px)}100%{opacity:1;transform:translate(-50%,0)}}
+
+/* ---------- scenes (looping stack demos, 3 s) ---------- */
+.scene{position:absolute;inset:0;container-type:size;font-family:'Hanken Grotesk',Arial,sans-serif}
+.scene *{position:absolute}
+.scene .lbl{left:4cqw;top:4cqh;font-weight:800;font-size:2.1cqw;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.scene .box{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-weight:800;border-radius:1.2cqw;line-height:1.1}
+.scene .t{font-size:2.5cqw}
+.scene .s{font-size:1.7cqw;font-weight:700;opacity:.75;position:static;margin-top:.6cqw}
+.scene .wire{height:0;border-top:.45cqw dotted currentColor;opacity:.8}
+.scene .chip{padding:.7cqw 1.3cqw;border-radius:99px;font-weight:800;font-size:1.8cqw;white-space:nowrap}
+.scene .line{left:3cqw;right:3cqw;display:flex;align-items:center;gap:1.4cqw;font-weight:700;font-size:1.9cqw;position:absolute}
+.scene .line i{position:static;font-style:normal;width:3.2cqw;height:3.2cqw;border-radius:50%;display:grid;place-items:center;font-size:1.9cqw;font-weight:900}
+.ap{opacity:0;animation:var(--a) 3s linear infinite both}
+.flow{animation:flow .6s linear infinite}
+@keyframes flow{to{background-position:6cqw 0}}
+.spin{animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.paused .ap,.paused .flow,.paused .spin,.paused .bar,.paused .mv{animation-play-state:paused}
+.bar{bottom:0;width:2.2cqw;background:currentColor;transform-origin:bottom;animation:bar 3s ease-in-out infinite}
+@keyframes bar{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+
+/* scene 1 */
+.s1{background:var(--cobalt);color:var(--cream)}
+.s1 .tile{left:5cqw;top:36cqh;width:20cqw;height:30cqh;background:var(--cream);color:var(--ink);border-radius:1cqw;padding:2cqw}
+.s1 .tile b{position:static;display:block;font-size:2.1cqw}
+.s1 .tile u{position:static;display:block;height:1.2cqw;margin-top:1.4cqw;background:rgba(11,15,51,.18);text-decoration:none;border-radius:2px}
+.s1 .mv{animation:t1 3s cubic-bezier(.6,0,.3,1) infinite both}
+@keyframes t1{0%{transform:translateX(-6cqw);opacity:0}8%{transform:none;opacity:1}24%{transform:none;opacity:1}36%{transform:translateX(24cqw) scale(.35);opacity:0}100%{opacity:0}}
+.s1 .agent{left:39cqw;top:29cqh;width:22cqw;height:22cqw;border-radius:50%;background:var(--orange);color:var(--ink)}
+.s1 .agent .ringd{inset:-2cqw;border:.5cqw dashed var(--cream);border-radius:50%;opacity:.7}
+.s1 .src{top:9cqh;left:38cqw;display:flex;gap:1cqw;position:absolute}
+.s1 .src .chip{position:static;background:rgba(239,233,220,.16);color:var(--cream)}
+.s1 .drop{left:50cqw;top:19cqh;width:0;height:10cqh;border-left:.45cqw dotted var(--cream)}
+.s1 .sheet{left:68cqw;top:16cqh;width:28cqw;height:66cqh;background:var(--cream);color:var(--ink);border-radius:1.2cqw}
+.s1 .sheet h4{position:absolute;margin:0;left:3cqw;top:2.6cqw;font-size:2.2cqw}
+.s1 .w2{left:61cqw;top:44cqh;width:7cqw}
+.s1 .time{left:5cqw;bottom:6cqh;display:flex;gap:1.6cqw;align-items:baseline;font-weight:900}
+.s1 .time b{position:relative;font-family:'Anybody',Arial,sans-serif;font-stretch:125%;font-size:4.2cqw}
+.s1 .time .old{opacity:.6}
+.s1 .strike{left:-2%;top:52%;width:104%;height:.5cqw;background:var(--red);transform-origin:left;animation:strike 3s linear infinite both}
+@keyframes strike{0%,62%{transform:scaleX(0)}70%,94%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+
+/* scene 2 */
+.s2{background:var(--orange);color:var(--ink)}
+.s2 .ads{left:4cqw;top:28cqh;width:18cqw;height:40cqh;background:var(--cream)}
+.s2 .bars{left:3.5cqw;right:3.5cqw;bottom:3cqw;height:14cqh}
+.s2 .mcp{left:29cqw;top:36cqh;width:16cqw;height:24cqh;background:var(--ink);color:var(--cream)}
+.s2 .claude{left:52cqw;top:24cqh;width:18cqw;height:48cqh;background:var(--cobalt);color:var(--cream)}
+.s2 .claude .chip{position:relative;margin-top:1cqw;background:var(--cream);color:var(--ink)}
+.s2 .out{left:75cqw;top:14cqh;width:22cqw;height:72cqh;background:var(--cream);border-radius:1.2cqw}
+.s2 .out h4{position:absolute;margin:0;left:2.4cqw;top:2.4cqw;font-size:2.1cqw}
+.s2 .out .line{font-size:1.65cqw;left:2cqw;right:1.6cqw}
+.s2 .out .line i{background:var(--cobalt);color:var(--cream)}
+.s2 .wa{left:22cqw;top:48cqh;width:7cqw}.s2 .wb{left:45cqw;top:48cqh;width:7cqw}.s2 .wc{left:70cqw;top:48cqh;width:5cqw}
+.s2 .cal{right:3cqw;top:4cqh;background:var(--ink);color:var(--cream)}
+.s2 .big{left:4cqw;bottom:6cqh;font-family:'Anybody',Arial,sans-serif;font-stretch:125%;font-weight:900;font-size:4.2cqw}
+
+/* scene 3 */
+.s3{background:var(--red);color:var(--cream)}
+.s3 .phone{left:6cqw;top:10cqh;width:30cqw;height:80cqh;background:var(--ink);border-radius:2.4cqw}
+.s3 .bub{left:2cqw;right:2cqw;padding:1.2cqw 1.6cqw;border-radius:1.4cqw;font-weight:700;font-size:1.8cqw;line-height:1.25}
+.s3 .me{background:var(--cream);color:var(--ink);left:auto;right:2cqw;width:22cqw;top:10cqh}
+.s3 .ai{background:var(--cobalt);left:2cqw;right:auto;width:22cqw;top:44cqh}
+.s3 .dots{left:2cqw;top:30cqh;display:flex;gap:.8cqw}
+.s3 .dots b{position:static;width:1.4cqw;height:1.4cqw;border-radius:50%;background:var(--cream);opacity:.7}
+.s3 .data{left:42cqw;top:22cqh;display:flex;flex-direction:column;gap:1.4cqw}
+.s3 .data .chip{position:static;background:rgba(255,255,255,.18)}
+.s3 .w3{left:36cqw;top:37cqh;width:6cqw}
+.s3 .rule{left:64cqw;top:22cqh;width:31cqw;height:52cqh;background:var(--cream);color:var(--ink);border-radius:1.4cqw}
+.s3 .rule small{position:absolute;left:3cqw;top:3cqw;font-weight:800;font-size:1.7cqw;text-transform:uppercase;letter-spacing:.06em;color:var(--red)}
+.s3 .rule p{position:absolute;margin:0;left:3cqw;right:3cqw;top:9cqw;font-weight:800;font-size:2.4cqw;line-height:1.2}
+.s3 .on{left:3cqw;bottom:3cqw;background:var(--ink);color:var(--cream)}
+.s3 .w4{left:56cqw;top:47cqh;width:8cqw}
+
+@media (prefers-reduced-motion:reduce){.ap{animation:none;opacity:1}.mv,.flow,.spin,.bar,.strike{animation:none}.s1 .mv{opacity:0}}
+@media (max-width:760px){.pill.count{min-width:0}.info p{font-size:15px}.brand{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="print"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<div class="bg"></div>
+<a class="brand" href="#">Ye Zheng</a>
+<nav class="top" aria-label="Highlights">
+  <button class="pill" id="pv" type="button" aria-label="Previous highlight">‹</button>
+  <div class="pill count" id="count" aria-live="polite">Highlights · 01 of 03</div>
+  <button class="pill" id="nx" type="button" aria-label="Next highlight">›</button>
+</nav>
+
+<div class="stage" id="stage">
+  <div class="ring" id="ring">
+
+    <!-- 01 · campaign review agent -->
+    <article class="panel" tabindex="0" aria-label="Animation: a personalization campaign goes into a Copilot agent and comes out as a standard review">
+      <div class="scene s1">
+        <div class="lbl">Personalization campaign review</div>
+        <div class="src"><span class="chip ap" style="--a:ap10">Review playbook</span><span class="chip ap" style="--a:ap14">Past reviews</span></div>
+        <div class="drop flow"></div>
+        <div class="tile mv"><b>Campaign</b><u></u><u style="width:70%"></u><u style="width:85%"></u><u style="width:50%"></u></div>
+        <div class="box agent"><div class="ringd spin"></div><span class="t" style="position:static">Copilot<br>agent</span></div>
+        <div class="wire w2"></div>
+        <div class="sheet"><h4>Standard review</h4>
+          <div class="line ap" style="--a:ap40;top:22%"><i style="background:var(--cobalt);color:var(--cream)">✓</i>Audience &amp; targeting</div>
+          <div class="line ap" style="--a:ap48;top:36%"><i style="background:var(--cobalt);color:var(--cream)">✓</i>Offer &amp; copy</div>
+          <div class="line ap" style="--a:ap56;top:50%"><i style="background:var(--red);color:var(--cream)">!</i>Test setup</div>
+          <div class="line ap" style="--a:ap64;top:64%"><i style="background:var(--cobalt);color:var(--cream)">✓</i>Success metric</div>
+          <div class="chip ap" style="--a:ap74;left:3cqw;bottom:3cqw;background:var(--ink);color:var(--cream)">Sent to product owner</div>
+        </div>
+        <div class="time"><b class="old">30 min<span class="strike"></span></b><b class="ap" style="--a:ap70">5–10 min</b></div>
+      </div>
+    </article>
+
+    <!-- 02 · Google Ads MCP + Claude agent -->
+    <article class="panel" tabindex="0" aria-label="Animation: Google Ads data flows through an MCP server into a Claude agent with business-goal and rule skills, which writes a recurring review">
+      <div class="scene s2">
+        <div class="lbl">Recurring Google Ads review</div>
+        <div class="chip cal ap" style="--a:ap05">↻ Runs every week</div>
+        <div class="box ads"><span class="t" style="position:static;margin-top:-10cqh">Google Ads</span>
+          <div class="bars"><span class="bar" style="left:0;height:60%"></span><span class="bar" style="left:30%;height:90%;animation-delay:-.6s"></span><span class="bar" style="left:60%;height:75%;animation-delay:-1.2s"></span><span class="bar" style="left:88%;height:100%;animation-delay:-1.8s"></span></div></div>
+        <div class="wire wa flow"></div>
+        <div class="box mcp"><span class="t" style="position:static">MCP<br>server</span><span class="s">built by me</span></div>
+        <div class="wire wb flow"></div>
+        <div class="box claude"><span class="t" style="position:static">Claude<br>agent</span>
+          <span class="chip ap" style="--a:ap28">Skill · Business goals</span>
+          <span class="chip ap" style="--a:ap36">Skill · Client rules</span></div>
+        <div class="wire wc flow"></div>
+        <div class="out"><h4>This week</h4>
+          <div class="line ap" style="--a:ap48;top:22%"><i>1</i>Add negative keywords</div>
+          <div class="line ap" style="--a:ap56;top:37%"><i>2</i>Fix ad-asset errors</div>
+          <div class="line ap" style="--a:ap64;top:52%"><i>3</i>Expand keywords</div>
+          <div class="chip ap" style="--a:ap72;left:2cqw;bottom:3cqw;background:var(--ink);color:var(--cream)">Matches goals ✓</div>
+        </div>
+        <div class="big ap" style="--a:ap78">≈ 20 min / account</div>
+      </div>
+    </article>
+
+    <!-- 03 · hackathon client-facing agent -->
+    <article class="panel" tabindex="0" aria-label="Animation: a customer asks a client-facing agent for help, it combines bank data and sets up a financial rule">
+      <div class="scene s3">
+        <div class="phone">
+          <div class="bub me ap" style="--a:ap08">Help me save more each month.</div>
+          <div class="dots ap" style="--a:apdots"><b></b><b></b><b></b></div>
+          <div class="bub ai ap" style="--a:ap46">Based on your accounts, here's a rule you can turn on.</div>
+        </div>
+        <div class="wire w3 flow"></div>
+        <div class="data"><span class="chip ap" style="--a:ap22">Account data</span><span class="chip ap" style="--a:ap28">Product rules</span><span class="chip ap" style="--a:ap34">Client goal</span></div>
+        <div class="wire w4 flow"></div>
+        <div class="rule ap" style="--a:ap56"><small>New rule</small><p>When pay lands, move 10% to savings.</p><span class="chip on ap" style="--a:ap72">● Active</span></div>
+        <div class="lbl" style="left:auto;right:4cqw">Hackathon · 2nd place</div>
+      </div>
+    </article>
+
+    <svg class="plane" id="plane" viewBox="0 0 64 28" aria-hidden="true"><path d="M2 15 C8 12 40 11 52 11 C58 11 62 13 62 15 C62 17 58 18 52 18 L22 18 L12 26 L7 26 L12 18 L6 18 L2 23 L0 23 L2 16 Z M30 11 L22 2 L27 2 L40 11 Z" fill="#EFE9DC"/><circle cx="25" cy="3.5" r="2.2" fill="#E2553A"/></svg>
+  </div>
+</div>
+
+<section class="info" id="info" aria-live="polite"></section>
+
+<script>
+{
+  const items = [
+    { k: 'AI agent · BMO · Personalization', title: 'Campaign reviews, standardized by an agent',
+      p: 'A Copilot agent that gives product owners one automated, consistent review of every personalization campaign. Reviews went from about 30 minutes to 5–10 for a five-person team.',
+      t: ['Copilot agent', 'Knowledge grounding', 'Review standard', 'Team rollout'], href: '#case-review-agent' },
+    { k: 'AI agent · Freelance · Google Ads', title: 'Google Ads reviews that know the business',
+      p: 'My own MCP server connects Google Ads to a Claude agent. Its skills hold each client\u2019s goals and rules, so every recurring review checks the account against what the business needs.',
+      t: ['MCP server', 'Claude skills', 'Google Ads API', 'Recurring reviews'], href: '' },
+    { k: 'Hackathon · 2nd place', title: 'A client-facing agent that sets up money rules',
+      p: 'Built at a bank hackathon: a customer-facing agent that combines the bank\u2019s own data with what the client asks for, and turns it into financial rules they can switch on.',
+      t: ['Client-facing agent', 'Internal data', 'Financial rules', 'Pitch'], href: '' },
+  ];
+  // appear-at-N% keyframes, all fade out at the end of the 3 s loop
+  let css = '';
+  for (let n = 0; n <= 90; n++) css += `@keyframes ap${n}{0%,${n}%{opacity:0;transform:translateY(1cqw) scale(.92)}${Math.min(n + 5, 92)}%,92%{opacity:1;transform:none}98%,100%{opacity:0}}`;
+  css += '@keyframes apdots{0%,24%{opacity:0}28%,42%{opacity:1}46%,100%{opacity:0}}';
+  for (let n = 0; n < 10; n++) css += `@keyframes ap0${n}{0%,${n}%{opacity:0;transform:translateY(1cqw)}${n + 5}%,92%{opacity:1;transform:none}98%,100%{opacity:0}}`;
+  document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
+
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), ring = $('ring'), plane = $('plane'), info = $('info'), count = $('count');
+  const panels = [...ring.querySelectorAll('.panel')], N = panels.length;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, R, P, TH, cy;
+  function size() {
+    const vw = innerWidth, vh = innerHeight, narrow = vw < 760;
+    const infoH = narrow ? 330 : 330;
+    W = Math.min(vw * (narrow ? 0.84 : 0.62), 1000, (vh - infoH - 90) / 0.625);
+    R = W * 2; P = W * 1.45; TH = (W * 1.035) / R;
+    cy = 74 + W * 0.3125 + (narrow ? 10 : 18);
+    stage.style.height = (cy + W * 0.4) + 'px';
+    document.documentElement.style.setProperty('--W', W + 'px');
+    document.documentElement.style.setProperty('--P', P + 'px');
+    document.documentElement.style.setProperty('--cy', cy + 'px');
+    document.documentElement.style.setProperty('--it', (cy + W * 0.3125 + (narrow ? 22 : 26)) + 'px');
+  }
+  let cur = 0, target = 0, shown = -1, flight = null;
+  const mod = (a, n) => ((a % n) + n) % n;
+  function place() {
+    panels.forEach((el, i) => {
+      const d = mod(i - cur + N / 2, N) - N / 2; // -1.5 … 1.5
+      el.style.transform = `perspective(${P}px) translateZ(${R}px) rotateY(${-d * TH}rad) translateZ(${-R}px)`;
+      el.style.opacity = Math.abs(d) > 1.25 ? '0' : String(1 - Math.max(0, Math.abs(d) - 0.6) * 0.6);
+      el.style.filter = `brightness(${1 - Math.min(1, Math.abs(d)) * 0.45})`;
+      el.style.zIndex = String(10 - Math.round(Math.abs(d) * 3));
+      el.querySelector('.scene').classList.toggle('paused', Math.abs(d) > 0.5);
+    });
+    // plane: rests on the top-left of the front panel; flies across when switching
+    const H = W * 0.625; let x = -W / 2 + 30, y = -H / 2 - 30, face = 1, rot = 0;
+    if (flight) {
+      const k = Math.min(1, (performance.now() - flight.t0) / 900), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      x = flight.dir > 0 ? -W / 2 - 60 + e * (W + 120) : W / 2 + 60 - e * (W + 120);
+      y = -H / 2 - 30 - Math.sin(k * Math.PI) * 40; face = flight.dir; rot = Math.cos(k * Math.PI) * -8 * flight.dir;
+      if (k >= 1) { flight.end = true; }
+      if (flight.end && k >= 1) { // land back at the rest spot, facing the flight direction
+        x = flight.dir > 0 ? W / 2 - 82 : -W / 2 + 30; face = flight.dir;
+      }
+    } else if (lastDir < 0) { x = -W / 2 + 30; face = -1; }
+    else if (lastDir > 0 && everFlew) { x = W / 2 - 82; face = 1; }
+    const bob = reduce ? 0 : Math.sin(performance.now() / 520) * 3;
+    plane.style.transform = `translate(${x}px,${y + bob}px) scaleX(${face}) rotate(${rot}deg)`;
+  }
+  let lastDir = 1, everFlew = false;
+  function setInfo() {
+    const i = mod(Math.round(cur), N);
+    if (i === shown) return; shown = i; const it = items[i];
+    count.textContent = innerWidth < 760 ? `0${i + 1} / 0${N}` : `Highlights · 0${i + 1} of 0${N}`;
+    info.classList.remove('swap'); void info.offsetWidth; info.classList.add('swap');
+    info.innerHTML = `<div class="k">${it.k}</div><h2 class="d">${it.title}</h2><p>${it.p}</p>
+      <div class="chips">${it.t.map(x => `<span>${x}</span>`).join('')}</div>
+      <div class="row">${it.href ? `<a class="cta" href="${it.href}">Read the case study</a>` : `<span class="cta" aria-disabled="true">Case study soon</span>`}</div>`;
+  }
+  function go(dir) {
+    target += dir; lastDir = dir; everFlew = true;
+    if (!reduce) flight = { t0: performance.now(), dir };
+  }
+  $('pv').onclick = () => go(-1); $('nx').onclick = () => go(1);
+  addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  let wl = 0;
+  addEventListener('wheel', e => { const v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(v) < 8 || performance.now() < wl) return; go(Math.sign(v)); wl = performance.now() + 650; }, { passive: true });
+  let drag = null;
+  stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, moved: false, start: target }; stage.classList.add('drag'); });
+  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) drag.moved = true; target = drag.start - dx / (W * 0.9); });
+  addEventListener('pointerup', e => {
+    if (!drag) return; stage.classList.remove('drag');
+    const moved = drag.moved, dx = e.clientX - drag.x; drag = null;
+    if (moved) { const dir = Math.abs(dx) > W * 0.12 ? -Math.sign(dx) : 0; target = Math.round(target - (target - Math.round(target)) ) ; target = Math.round(cur) + dir; if (dir) { lastDir = dir; everFlew = true; if (!reduce) flight = { t0: performance.now(), dir }; } return; }
+    // a click on a side panel brings it to the front
+    const el = e.target.closest('.panel'); if (!el) return;
+    const i = panels.indexOf(el), d = mod(i - cur + N / 2, N) - N / 2;
+    if (Math.abs(d) > 0.5) go(Math.sign(d));
+  });
+  panels.forEach((el, i) => el.addEventListener('focus', () => { const d = Math.round(mod(i - cur + N / 2, N) - N / 2); if (d) go(d); }));
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(50, now - last); last = now;
+    if (!drag) cur += (target - cur) * (reduce ? 1 : 1 - Math.pow(0.0008, dt / 1000));
+    else cur = target;
+    if (flight && now - flight.t0 > 900) flight = null;
+    place(); setInfo();
+    requestAnimationFrame(frame);
+  }
+  addEventListener('resize', size); size(); setInfo(); requestAnimationFrame(frame);
+}
+</script>
+<div class="grain"></div>
+</body>
+</html>
