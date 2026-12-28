@@ -47,7 +47,7 @@ The line the **Skill Words** add up to at the last **Stop**.
 ### Work
 
 **Project**:
-A piece of work Ye shipped or built, with a result she can state.
+A piece of work Ye shipped or built, with a result she can state. Every Project can have a **Case Study**; only some are **Highlights**.
 _Avoid_: case, item, work sample
 
 **Case Study**:
@@ -65,6 +65,14 @@ _Avoid_: carousel, slider, marquee, highlights row
 **Stack Loop**:
 The seven-second animation inside a **Highlight** that shows how the **Project**'s tools connect.
 _Avoid_: GIF, demo, animation
+
+**Client**:
+A business Ye does work for, such as a Google Ads account she manages or a brand she delivered campaigns for.
+_Avoid_: customer, account
+
+**Customer**:
+A person who banks with, or buys from, the business a **Project** was built for.
+_Avoid_: client, user
 
 ### Visitors
 
