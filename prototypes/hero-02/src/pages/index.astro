@@ -1,7 +1,8 @@
 ---
 import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/hanken-grotesk';
-import { globeData } from '../lib/globe-data.mjs';
+import cities from '../lib/cities.json';
+import { stops as routeStops } from '../lib/globe-data.mjs';
 // One word per stop, with one line of proof. The words add up at Toronto.
 const skills = [
   { from: 'Changzhou → Carbondale', w: 'Systems', e: 'An information systems degree, plus an exchange semester in the US.', tags: ['Databases', 'Information management'], at: 0 },
@@ -50,12 +51,14 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
   <main>
     <section class="hero" id="hero">
       <div class="stage">
-        <div class="scene" id="scene">
-          <div class="layer bg" id="bg">
-            <img src={`${base}assets/hero-b.webp`} srcset={`${base}assets/hero-b-1280.webp 1280w, ${base}assets/hero-b.webp 2560w`} sizes="max(100vw, 178svh)" width="2560" height="1440" fetchpriority="high" alt="Ye sits at her desk at night, her face lit by a lamp, looking past the window towards the Toronto skyline and the CN Tower." />
-          </div>
-          <div class="rest" id="rest" style="left:93%; top:10.5%"></div>
-          <div class="far" id="far" style="left:98%; top:1.5%"></div>
+        <div class="space" id="space" aria-hidden="true"></div>
+        <div class="frame" id="frameBack" aria-hidden="true">
+          <div class="lyr" id="lyFar"><img src={`${base}assets/hero-far.webp`} srcset={`${base}assets/hero-far-1280.webp 1280w, ${base}assets/hero-far.webp 2560w`} sizes="max(100vw, 178svh)" width="2560" height="1440" fetchpriority="high" alt="" /></div>
+        </div>
+        <canvas class="gl" id="gl" aria-hidden="true"></canvas>
+        <div class="frame" id="frameFront">
+          <div class="lyr" id="lyMid"><img src={`${base}assets/hero-mid.webp`} srcset={`${base}assets/hero-mid-1280.webp 1280w, ${base}assets/hero-mid.webp 2560w`} sizes="max(100vw, 178svh)" width="2560" height="1440" alt="" /></div>
+          <div class="lyr" id="lyNear"><img src={`${base}assets/hero-near.webp`} srcset={`${base}assets/hero-near-1280.webp 1280w, ${base}assets/hero-near.webp 2560w`} sizes="max(100vw, 178svh)" width="2560" height="1440" alt="Ye sits at her desk at night, her face lit by a lamp, looking past the window towards the Toronto skyline and the CN Tower." /></div>
         </div>
 
         <div class="copy" id="copy">
@@ -64,23 +67,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
           <p class="role">Growth &amp; personalization at BMO</p>
           <p class="sub">Go-to-market, from test plan to launch. I find what moves customers, ship it, and build the tools that make teams faster.</p>
         </div>
-
-        <div class="fly" id="fly">
-            <svg class="trail" id="trail" aria-hidden="true"><path id="trailPath" d="" /></svg>
-            <svg class="plane" id="plane" viewBox="0 0 64 28" aria-hidden="true">
-              <path d="M2 15 C8 12 40 11 52 11 C58 11 62 13 62 15 C62 17 58 18 52 18 L22 18 L12 26 L7 26 L12 18 L6 18 L2 23 L0 23 L2 16 Z M30 11 L22 2 L27 2 L40 11 Z" fill="#EFE9DC" />
-              <circle class="nav" cx="25" cy="3.5" r="2.2" fill="#E2553A" />
-              <rect x="40" y="13" width="14" height="1.6" fill="#1b2a8f" opacity=".5" />
-            </svg>
-            <div class="layer mullion" id="mullion" style={`clip-path: polygon(${mullion})`}>
-              <img src={`${base}assets/hero-b.webp`} srcset={`${base}assets/hero-b-1280.webp 1280w, ${base}assets/hero-b.webp 2560w`} sizes="max(100vw, 178svh)" alt="" />
-            </div>
-        </div>
-        <div class="rest-m" id="restM" aria-hidden="true"></div>
-        <div class="far-m" id="farM" aria-hidden="true"></div>
         <div class="route" id="route">
-          <canvas id="globe" aria-hidden="true"></canvas>
-          <script type="application/json" id="globeData" set:html={JSON.stringify(globeData)} />
           <div class="sum" id="sum">
             <h2 class="sum-title">The route so far</h2>
             <ol class="words" id="words">
@@ -118,16 +105,11 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
                 return w.href ? <a class={`card c-${w.c}`} href={w.href} {...extra}>{inner}</a> : <article class={`card c-${w.c}`} {...extra}>{inner}</article>;
               }))}
             </div>
-            <svg class="wplane" id="wplane" viewBox="0 0 64 28" aria-hidden="true"><path d="M2 15 C8 12 40 11 52 11 C58 11 62 13 62 15 C62 17 58 18 52 18 L22 18 L12 26 L7 26 L12 18 L6 18 L2 23 L0 23 L2 16 Z M30 11 L22 2 L27 2 L40 11 Z" fill="#EFE9DC" /><circle cx="25" cy="3.5" r="2.2" fill="#E2553A" /></svg>
+            <img class="wplane" id="wplane" alt="" aria-hidden="true" />
           </div>
           <button class="mq" id="mq" type="button" aria-pressed="false">Pause</button>
         </section>
 
-        <canvas class="space" id="space" aria-hidden="true"></canvas>
-        <div class="cplane" id="cplane" aria-hidden="true">
-          <svg class="cp-side" viewBox="0 0 64 28"><path d="M2 15 C8 12 40 11 52 11 C58 11 62 13 62 15 C62 17 58 18 52 18 L22 18 L12 26 L7 26 L12 18 L6 18 L2 23 L0 23 L2 16 Z M30 11 L22 2 L27 2 L40 11 Z" fill="#EFE9DC" /><circle cx="25" cy="3.5" r="2.2" fill="#E2553A" /></svg>
-          <svg class="cp-top" viewBox="-17 -12 34 24"><path d="M-14 -2 L13 -1.6 L16 0 L13 1.6 L-14 2 Z M1 -1 L-6 -11 L-2 -11 L6 -1 Z M1 1 L-6 11 L-2 11 L6 1 Z M-11 -1 L-15 -6 L-12.5 -6 L-8 -1 Z" fill="#EFE9DC" /></svg>
-        </div>
         <div class="grain" aria-hidden="true"></div>
         <p class="hint" id="hint">Scroll</p>
       </div>
@@ -148,23 +130,15 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     .skip { position: fixed; left: 12px; top: -60px; z-index: 50; background: var(--cream); color: var(--navy); padding: 8px 12px; }
     .skip:focus { top: 12px; }
     .hero { height: calc(1000 * var(--vh)); position: relative; }
-    .stage { position: sticky; top: 0; height: calc(100 * var(--vh)); overflow: hidden; background: #033da0; }
-    /* The scene keeps the illustration's 16:9 frame and covers the viewport. */
-    .scene, .fly { position: absolute; left: 50%; top: 50%; width: max(calc(100 * var(--vw)), calc(100 * var(--vh) * 16 / 9)); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); container-type: inline-size; }
-    .fly { z-index: 6; pointer-events: none; }
-    .layer { position: absolute; inset: 0; will-change: transform; }
-    /* Soft top and right edges: when the camera follows the plane past them, the art melts into the stage's sky. */
-    .bg, .mullion { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6%), linear-gradient(to left, transparent, #000 4%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 6%), linear-gradient(to left, transparent, #000 4%); mask-composite: intersect; }
-    .layer img { width: 100%; height: 100%; display: block; }
-    .rest, .far, .rest-m, .far-m { position: absolute; width: 1px; height: 1px; }
-    .rest-m { left: calc(86 * var(--vw)); top: calc(6.5 * var(--vh)); } .far-m { left: calc(96 * var(--vw)); top: calc(2 * var(--vh)); }
-    .trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-    .trail path { fill: none; stroke: var(--cream); stroke-width: max(3px, 0.3cqw); stroke-linecap: round; stroke-dasharray: 0.01 max(10px, 1cqw); opacity: .8; filter: url(#print); }
-    .plane { position: absolute; left: 0; top: 0; width: max(46px, 3.8cqw); height: auto; overflow: visible; transform-origin: 50% 50%; filter: url(#print) drop-shadow(0 0 0.6cqw rgba(240,167,111,.35)); opacity: 0; }
-    .plane .nav { animation: blink 1.6s steps(1) infinite; }
-    @keyframes blink { 50% { opacity: .2; } }
-
-    .copy { position: absolute; z-index: 5; pointer-events: none; }
+    .stage { position: sticky; top: 0; height: calc(100 * var(--vh)); overflow: hidden; background: #0b0f33; }
+    /* The illustration keeps its 16:9 frame and covers the viewport; it is cut into three depth layers. */
+    .frame { position: absolute; left: 50%; top: 50%; width: max(calc(100 * var(--vw)), calc(100 * var(--vh) * 16 / 9)); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); pointer-events: none; }
+    #frameBack { z-index: 1; } #frameFront { z-index: 6; }
+    .lyr { position: absolute; inset: 0; will-change: transform; transform-origin: 50% 50%; }
+    .lyr img { width: 100%; height: 100%; display: block; }
+    .space { position: absolute; inset: 0; z-index: 0; background: radial-gradient(120% 90% at 60% 40%, #13207a 0%, #0b0f33 60%, #060820 100%); }
+    .gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+    .copy { position: absolute; z-index: 8; pointer-events: none; }
     .copy p, .copy h1 { margin: 0; filter: url(#print); }
     .hi { font-family: 'Anybody Variable', 'Helvetica Neue', Arial, sans-serif; }
     .role, .sub { font-family: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif; }
@@ -185,7 +159,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     }
     /* Portrait: copy stacks above the art, the scene shifts to keep Ye and the lamp in view. */
     @media (max-aspect-ratio: 4/5) {
-      .scene, .fly { left: 62%; }
+      .frame { left: 62%; }
       .copy { left: calc(6 * var(--vw)); right: calc(6 * var(--vw)); top: calc(9 * var(--vh)); }
       .hi { font-size: 20px; margin-bottom: 4px; }
       h1 { font-size: calc(11.6 * var(--vw)); line-height: 1; white-space: nowrap; }
@@ -194,7 +168,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
       .copy::before { content: ''; position: absolute; inset: calc(-9 * var(--vh)) calc(-6 * var(--vw)) calc(-6 * var(--vh)); background: linear-gradient(#0b0f33 40%, transparent); z-index: -1; }
     }
 
-    .grain { position: absolute; inset: -50%; z-index: 8; pointer-events: none; opacity: .22; mix-blend-mode: multiply;
+    .grain { position: absolute; inset: -50%; z-index: 9; pointer-events: none; opacity: .22; mix-blend-mode: multiply;
       background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
     .hint { position: absolute; z-index: 9; left: 50%; bottom: 22px; transform: translateX(-50%); margin: 0; font-size: 13px; letter-spacing: .02em; opacity: .7; }
     .nav { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 16px clamp(16px, 3vw, 40px); font-size: 15px; pointer-events: none; }
@@ -206,9 +180,8 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     .cplane { position: absolute; left: 0; top: 0; width: 48px; height: 48px; margin: -24px 0 0 -24px; z-index: 9; pointer-events: none; perspective: 300px; opacity: 0; will-change: transform; filter: drop-shadow(0 0 8px rgba(240,167,111,.55)); }
     .cplane svg { position: absolute; left: 0; top: 50%; width: 100%; height: auto; transform-origin: 50% 50%; backface-visibility: hidden; }
     .cplane .cp-side { margin-top: -21%; } .cplane .cp-top { margin-top: -35%; }
-    .route { position: absolute; inset: 0; z-index: 7; background: var(--cobalt); opacity: 0; visibility: hidden; }
-    #globe { position: absolute; inset: 0; width: 100%; height: 100%; }
-    @media (min-aspect-ratio: 4/5) { .route::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,15,51,.8) 22%, rgba(11,15,51,0) 55%); pointer-events: none; } .sum { z-index: 1; } }
+    .route { position: absolute; inset: 0; z-index: 7; opacity: 0; visibility: hidden; pointer-events: none; }
+    
     .sum { position: absolute; left: clamp(20px, 5vw, 72px); top: clamp(64px, 11vh, 120px); bottom: clamp(48px, 9vh, 100px); width: min(46vw, 620px); display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
     .sum-title { margin: 0 0 18px; font-size: 15px; font-weight: 600; color: var(--orange); }
     .words { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(10px, 2vh, 20px); }
@@ -230,12 +203,12 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
       .w { font-size: 30px; } .e { font-size: 14px; } .eq { font-size: 22px; }
     }
 
-    .work { position: absolute; inset: 0; z-index: 8; background: var(--navy); padding: 72px 0 48px; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; }
+    .work { position: absolute; inset: 0; z-index: 3; background: var(--navy); padding: 72px 0 48px; display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden; }
     .work h2 { margin: 0 0 clamp(20px, 4vh, 40px); padding: 0 clamp(20px, 5vw, 72px); font-size: clamp(30px, 3.6vw, 52px); font-weight: 820; font-stretch: 125%; letter-spacing: -0.02em; filter: url(#print); }
     .rail { position: relative; }
     .track { position: relative; display: flex; gap: clamp(16px, 2vw, 28px); padding: 44px clamp(20px, 5vw, 72px) 0; width: max-content; will-change: transform; }
     .fl-line { position: absolute; top: 18px; left: 0; right: 0; height: 2px; background: repeating-linear-gradient(90deg, rgba(239,233,220,.6) 0 3px, transparent 3px 11px); }
-    .wplane { position: absolute; top: 6px; left: 0; width: 44px; overflow: visible; pointer-events: none; filter: url(#print) drop-shadow(0 0 6px rgba(240,167,111,.35)); }
+    .wplane { position: absolute; top: -4px; left: 0; width: 64px; height: 32px; pointer-events: none; filter: drop-shadow(0 0 6px rgba(240,167,111,.35)); }
     .mq { align-self: flex-start; margin: 22px clamp(20px, 5vw, 72px) 0; padding: 10px 16px; min-height: 44px; font: inherit; font-size: 14px; font-weight: 650; color: var(--cream); background: transparent; border: 0; cursor: pointer; opacity: .75; }
     .mq:hover { opacity: 1; color: var(--orange); } .mq:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
     .terms { display: flex; flex-wrap: wrap; font-size: 13px; font-weight: 700; letter-spacing: .01em; color: var(--cobalt); }
@@ -259,10 +232,11 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     @media (max-aspect-ratio: 4/5) { .card { width: 76vw; } .card-band { height: 20vh; min-height: 150px; } .card h3 { font-size: 20px; } }
   </style>
 
+  <script type="application/json" id="worldData" set:html={JSON.stringify({ cities, stops: routeStops.map((x) => x.ll), land: `${base}assets/land.png` })} />
   <script>
     import { gsap } from 'gsap';
     import { ScrollTrigger } from 'gsap/ScrollTrigger';
-    import { createGlobe } from '../scripts/globe';
+    import { createWorld, type World } from '../scripts/world';
     gsap.registerPlugin(ScrollTrigger);
     const scroller = document.getElementById('scroller')!;
     const setUnits = () => {
@@ -270,152 +244,16 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
       document.documentElement.style.setProperty('--vw', scroller.clientWidth / 100 + 'px');
     };
     setUnits();
-    new ResizeObserver(() => { setUnits(); ScrollTrigger.refresh(); }).observe(scroller);
     ScrollTrigger.defaults({ scroller });
 
     const $ = (id: string) => document.getElementById(id)!;
-    const scene = $('scene'), plane = $('plane') as unknown as SVGSVGElement, period = $('period');
-    const trailPath = $('trailPath') as unknown as SVGPathElement;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-
-    // Positions in scene-local px.
-    function local(el: Element) {
-      const s = scene.getBoundingClientRect(), r = el.getBoundingClientRect();
-      const k = s.width / scene.offsetWidth; // scene may be transformed by the camera
-      return { x: (r.left + r.width / 2 - s.left) / k, y: (r.top + r.height / 2 - s.top) / k, w: r.width / k, h: r.height / k };
-    }
-    let P0 = { x: 0, y: 0 }, P1 = { x: 0, y: 0 }, P2 = { x: 0, y: 0 };
-    const portrait = matchMedia('(max-aspect-ratio: 4/5)');
-    function measure() {
-      const p = local(period);
-      P0 = { x: p.x, y: p.y + p.h * 0.28 };
-      P1 = local($(portrait.matches ? 'restM' : 'rest'));
-      P2 = local($(portrait.matches ? 'farM' : 'far'));
-    }
-    // Quadratic curves: take-off (P0 → P1) and climb into the distance (P1 → P2).
-    const q = (a: any, c: any, b: any, t: number) => ({
-      x: (1 - t) ** 2 * a.x + 2 * (1 - t) * t * c.x + t * t * b.x,
-      y: (1 - t) ** 2 * a.y + 2 * (1 - t) * t * c.y + t * t * b.y,
-    });
-    const ctrlA = () => ({ x: P0.x + (P1.x - P0.x) * 0.55, y: P0.y + (P1.y - P0.y) * 0.05 });
-    const ctrlB = () => ({ x: P1.x + (P2.x - P1.x) * 0.5, y: P1.y });
-    function pointAt(u: number) { // u: 0..1 take-off, 1..2 climb
-      return u <= 1 ? q(P0, ctrlA(), P1, u) : q(P1, ctrlB(), P2, u - 1);
-    }
-    const state = { u: 0, scale: 1 };
-    const cam = { k: 0 }; // camera follow progress, 0 → 1
-    function drawTrail() {
-      const n = 48, end = state.u; let d = '';
-      for (let i = 0; i <= n; i++) { const p = pointAt((end * i) / n); d += (i ? ' L ' : 'M ') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }
-      trailPath.setAttribute('d', d);
-      const a = pointAt(Math.max(0, end - 0.02)), b = pointAt(end + 0.001);
-      const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-      const pw = plane.getBoundingClientRect().width / (scene.getBoundingClientRect().width / scene.offsetWidth) || 40;
-      const grow = Math.min(1, end / 0.18);
-      gsap.set(plane, { x: b.x - pw / 2, y: b.y - pw * 0.22, rotation: ang * 0.55, scale: state.scale * (0.35 + 0.65 * grow), opacity: Math.min(1, end / 0.08) });
-      period.style.opacity = String(Math.max(0, 1 - end / 0.06));
-    }
-    measure(); drawTrail();
-    document.fonts.ready.then(() => { measure(); drawTrail(); });
-    addEventListener('resize', () => { measure(); drawTrail(); });
-    portrait.addEventListener('change', () => { measure(); drawTrail(); });
-
-    // Opening: the period takes off (≤ 2.2s, skippable).
-    const intro = gsap.timeline({ delay: 0.5, onStart: measure, onUpdate: drawTrail })
-      .to(state, { u: 1, duration: 1.9, ease: 'sine.inOut' });
-    const skip = () => { if (intro.progress() < 1) intro.progress(1); };
-    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(e => addEventListener(e, skip, { once: true, passive: true }));
-
-    // ---- Camera that follows the plane: the room slides away as the camera tilts up after it ----
     const stage = document.querySelector('.stage') as HTMLElement;
-    let camFrom = { x: 0, y: 0 };
-    const smooth = (k: number) => k * k * (3 - 2 * k);
-    function follow() {
-      const k = cam.k;
-      const sw = stage.clientWidth, sh = stage.clientHeight, bw = scene.offsetWidth, bh = scene.offsetHeight;
-      const p = pointAt(state.u);
-      const s = 1 + 2.3 * Math.pow(k, 1.3);
-      const e = smooth(Math.min(1, k * 1.15));
-      const tx = camFrom.x + ((portrait.matches ? 0.5 : 0.58) * sw - camFrom.x) * e, ty = camFrom.y + (0.42 * sh - camFrom.y) * e;
-      let X = tx - sw / 2 - s * (p.x - bw / 2), Y = ty - sh / 2 - s * (p.y - bh / 2);
-      // never show past the left or bottom edge of the illustration (room and skyline)
-      const mx = Math.max(0, (s * bw - sw) / 2), my = Math.max(0, (s * bh - sh) / 2);
-      X = Math.min(mx, X); Y = Math.max(-my, Y); // the sky past the top-right edge is the stage's own sky colour
-      gsap.set('#scene, #fly', { xPercent: -50, yPercent: -50, x: k ? X : 0, y: k ? Y : 0, scale: s, transformOrigin: '50% 50%' });
-    }
-    function startFollow() { // where the plane sits on screen when the camera starts moving
-      const r = plane.getBoundingClientRect(), st = stage.getBoundingClientRect();
-      camFrom = { x: r.left + r.width / 2 - st.left, y: r.top + r.height / 2 - st.top };
-    }
+    const period = $('period'), canvas = $('gl') as HTMLCanvasElement;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const portrait = matchMedia('(max-aspect-ratio: 4/5)');
+    const data = JSON.parse($('worldData').textContent!);
 
-    // ---- Depth: little squares stream past the camera between the scenes ----
-    const space = $('space') as HTMLCanvasElement, sctx = space.getContext('2d')!;
-    const sp = { a: 0, z: 0 };
-    const rnd = ((a) => () => (a = (a * 16807) % 2147483647) / 2147483647)(11);
-    const motes = Array.from({ length: 320 }, () => ({ x: rnd() * 2.4 - 1.2, y: rnd() * 2.4 - 1.2, z: rnd(), c: rnd() }));
-    function drawSpace() {
-      const w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
-      if (space.width !== Math.round(w * dpr)) { space.width = Math.round(w * dpr); space.height = Math.round(h * dpr); }
-      sctx.setTransform(dpr, 0, 0, dpr, 0, 0); sctx.clearRect(0, 0, w, h);
-      space.style.opacity = String(sp.a);
-      if (sp.a < 0.01) return;
-      const cx = w * 0.55, cy = h * 0.45, m = Math.max(w, h);
-      for (const o of motes) {
-        const d = 1 - ((o.z + sp.z) % 1); // 1 far … 0 at the camera
-        if (d < 0.04) continue;
-        const f = 0.16 / d, x = cx + o.x * m * f, y = cy + o.y * m * f;
-        if (x < -40 || y < -40 || x > w + 40 || y > h + 40) continue;
-        const size = Math.min(44, 10 * f * (m / 1000));
-        sctx.globalAlpha = Math.min(1, (1 - d) * 1.6) * (d < 0.12 ? d / 0.12 : 1);
-        sctx.fillStyle = o.c < 0.7 ? '#EFE9DC' : o.c < 0.9 ? '#F0A76F' : '#E2553A';
-        sctx.fillRect(x - size / 2, y - size / 2, size, size);
-      }
-      sctx.globalAlpha = 1;
-    }
-
-    // ---- The hand-off plane: carries the plane from one scene to the next, turning from side view to top view ----
-    const cplane = $('cplane'), cpSide = cplane.querySelector('.cp-side') as SVGElement, cpTop = cplane.querySelector('.cp-top') as SVGElement;
-    const hand = { t: 0, on: 0, leg: 0 }; // leg 0: sky → globe, leg 1: globe → Highlights
-    let legA = { x: 0, y: 0, a: 0, size: 48 };
-    function wplaneTarget() {
-      const st = stage.getBoundingClientRect(), r = rail.getBoundingClientRect();
-      return { x: r.left - st.left + mq.planeX, y: r.top - st.top + 6 + 9, a: 0, size: 44 };
-    }
-    function grabSide() { // the hero plane's current place on screen
-      const r = plane.getBoundingClientRect(), st = stage.getBoundingClientRect();
-      const m = (gsap.getProperty(plane, 'rotation') as number) || 0;
-      return { x: r.left + r.width / 2 - st.left, y: r.top + r.height / 2 - st.top, a: m, size: Math.max(40, Math.min(90, r.width)) };
-    }
-    function drawHand() {
-      cplane.style.opacity = hand.on > 0.5 ? '1' : '0';
-      if (hand.on <= 0.5) return;
-      const t = hand.t, e = t < .5 ? 4 * t ** 3 : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      const g = globe.plane, G = { x: g.x, y: g.y, a: g.a, size: g.size };
-      const A = hand.leg === 0 ? legA : G, B = hand.leg === 0 ? G : wplaneTarget();
-      // an arc: rises towards the camera mid-flight
-      const lift = Math.sin(Math.PI * t);
-      const x = A.x + (B.x - A.x) * e, y = A.y + (B.y - A.y) * e - lift * stage.clientHeight * 0.08;
-      let da = B.a - A.a; while (da > 180) da -= 360; while (da < -180) da += 360;
-      const ang = A.a + da * e, size = (A.size + (B.size - A.size) * e) * (1 + lift * 0.9);
-      const flip = hand.leg === 0 ? e : 1 - e; // 0 side view → 1 top view
-      cplane.style.width = cplane.style.height = size + 'px'; cplane.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`;
-      cplane.style.transform = `translate(${x}px,${y}px) rotate(${ang}deg)`;
-      cpSide.style.transform = `rotateX(${flip * 180}deg)`; cpTop.style.transform = `rotateX(${(flip - 1) * 180}deg)`;
-    }
-
-    const globe = createGlobe($('globe') as HTMLCanvasElement, JSON.parse($('globeData').textContent!));
-    const wordEls = [...document.querySelectorAll<HTMLElement>('#words li')];
-    function drawGlobe() {
-      globe.draw(); drawHand();
-      const r = globe.state.route;
-      let last = -1;
-      wordEls.forEach((li, i) => { const on = r >= Number(li.dataset.at) && globe.state.route > 0.0001 || (i === 0 && r > 0.0001); li.classList.toggle('on', on); if (on) last = i; });
-      wordEls.forEach((li, i) => li.classList.toggle('now', i === last && r < 3.98));
-    }
-
-    // Highlights drift slowly to the left on their own; scrolling nudges them faster; the plane holds its
-    // place over the dotted line and each stop turns red as it passes under it. The mouse steers the
-    // speed and direction; keyboard focus or the Pause button stops it; reduced motion keeps it still.
+    // ---- Highlights row (unchanged behaviour): drifts left, the plane rides the dotted line ----
     const track = $('track'), rail = $('rail'), mqBtn = $('mq') as HTMLButtonElement;
     const cards = [...track.querySelectorAll<HTMLElement>('.card')];
     const mq = { x: 0, set: 0, boost: 0, paused: false, hover: false, active: false, enter: 0, planeX: 0, wait: 0, v: 26, steer: 0 };
@@ -426,9 +264,9 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     }
     function renderMq() {
       gsap.set(track, { x: mq.x });
-      const e = mq.enter; // 0 → plane off to the top left, 1 → in place
-      const back = mq.v < -4; // cards moving right: the plane turns round
-      gsap.set('#wplane', { x: mq.planeX * e - 60 * (1 - e) - 22, y: -90 * (1 - e), rotation: -16 * (1 - e) + Math.max(-6, Math.min(6, mq.v / 40)) * (back ? -1 : 1), scaleX: back ? -1 : 1, opacity: e > 0.05 ? 1 : 0 });
+      const e = mq.enter;
+      const back = mq.v < -4;
+      gsap.set('#wplane', { x: mq.planeX - 32, y: 0, rotation: Math.max(-6, Math.min(6, mq.v / 40)) * (back ? -1 : 1), scaleX: back ? -1 : 1, opacity: e > 0.5 ? 1 : 0 });
       const px = mq.planeX + 4;
       cards.forEach(c => c.classList.toggle('passed', c.offsetLeft + 28 + mq.x <= px && mq.enter > 0.9));
     }
@@ -436,8 +274,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     new ResizeObserver(() => { measureSet(); renderMq(); }).observe(rail);
     gsap.ticker.add((_t, dt) => {
       if (!mq.active || reduce.matches) return;
-      if (mq.wait > 0) { mq.wait -= dt / 1000; return; } // let 01 be read first
-      // The mouse steers: right of centre speeds the drift up, left of centre slows it and then reverses it.
+      if (mq.wait > 0) { mq.wait -= dt / 1000; return; }
       const target = mq.paused || mq.hover ? 0 : 26 + mq.steer * 260 + mq.boost;
       mq.v += (target - mq.v) * Math.min(1, dt / 180);
       mq.boost *= Math.pow(0.04, dt / 1000);
@@ -449,8 +286,8 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     rail.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
       const r = rail.getBoundingClientRect();
-      const n = (e.clientX - r.left) / r.width * 2 - 1; // -1 left edge … 1 right edge
-      mq.steer = Math.sign(n) * Math.max(0, Math.abs(n) - 0.15) / 0.85; // small dead zone in the middle
+      const n = (e.clientX - r.left) / r.width * 2 - 1;
+      mq.steer = Math.sign(n) * Math.max(0, Math.abs(n) - 0.15) / 0.85;
     });
     rail.addEventListener('pointerleave', () => { mq.steer = 0; });
     rail.addEventListener('focusin', () => { mq.hover = true; });
@@ -462,81 +299,161 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     });
     if (reduce.matches) mqBtn.hidden = true;
 
+    // ---- route words ----
+    const wordEls = [...document.querySelectorAll<HTMLElement>('#words li')];
+    function words(r: number, on: boolean) {
+      let last = -1;
+      wordEls.forEach((li, i) => { const a = on && (r >= Number(li.dataset.at) || i === 0); li.classList.toggle('on', a); if (a) last = i; });
+      wordEls.forEach((li, i) => li.classList.toggle('now', i === last && r < 3.98));
+    }
+
+    // ---- the depth layers of the hero follow the same camera as the WebGL scene ----
+    const layers = [
+      { el: $('lyFar'), d: 70, far: true },
+      { el: $('lyMid'), d: 12, far: false },
+      { el: $('lyNear'), d: 8.5, far: false },
+    ];
+    let world: World | null = null;
+    const prog = { intro: 0, hero: 0, dive: 0, route: 0, lift: 0 };
+    let frameRect = { left: 0, top: 0, width: 1, height: 1 };
+    function measure() {
+      setUnits();
+      const st = stage.getBoundingClientRect();
+      const fr = $('frameBack').getBoundingClientRect();
+      frameRect = { left: fr.left - st.left, top: fr.top - st.top, width: fr.width, height: fr.height };
+    }
+    function applyLayers() {
+      if (!world) return;
+      const D = world.heroDelta(), f = world.focal();
+      const w = stage.clientWidth, h = stage.clientHeight;
+      const ox = w / 2 - frameRect.left, oy = h / 2 - frameRect.top;
+      for (const L of layers) {
+        const dz = -D.z; // forward is -z in camera space
+        const depth = L.d - dz;
+        if (depth < 0.35) { L.el.style.opacity = '0'; continue; }
+        const k = L.d / depth;
+        const tx = -f * D.x / depth, ty = f * D.y / depth;
+        L.el.style.transformOrigin = `${ox}px ${oy}px`;
+        L.el.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${k})`;
+        // near layers fade as they sweep past the lens; the sky gives way to night as the camera climbs
+        const gone = 1 - Math.min(1, Math.max(0, (prog.dive - 0.04) / 0.2));
+        const fade = L.far ? gone : Math.max(0, Math.min(1, (6 - k) / 2.5)) * gone;
+        L.el.style.opacity = String(fade);
+      }
+    }
+
+    // ---- build ----
     let tl: gsap.core.Timeline | null = null;
+    let intro: gsap.core.Tween | null = null;
+    async function boot() {
+      measure();
+      try {
+        world = await createWorld(canvas, data.land, data.cities, data.stops);
+      } catch (e) {
+        // no WebGL: keep the still illustration and the text; the scroll still moves through the sections
+        console.warn('WebGL unavailable, showing the still scene', e);
+        canvas.remove();
+        camera();
+        return;
+      }
+      const info = () => {
+        const st = stage.getBoundingClientRect();
+        const pr = period.getBoundingClientRect();
+        return {
+          w: stage.clientWidth, h: stage.clientHeight,
+          period: { x: pr.left + pr.width * 0.5 - st.left, y: pr.top + pr.height * 0.72 - st.top },
+          art: (fx: number, fy: number) => ({ x: frameRect.left + fx * frameRect.width, y: frameRect.top + fy * frameRect.height }),
+          portrait: portrait.matches,
+          textLeft: !portrait.matches,
+          handoff: () => {
+            const r = rail.getBoundingClientRect(), s2 = stage.getBoundingClientRect();
+            return { x: r.left - s2.left + mq.planeX, y: r.top - s2.top + 12, len: 60 };
+          },
+        };
+      };
+      world.resize(info());
+      // the Highlights plane is a still of the same 3D plane
+      ($('wplane') as HTMLImageElement).src = world.snapshotSide(128, 64);
+      const loop = (now: number) => { if (!(window as any).__manual) { world!.set(prog); world!.frame(now); applyLayers(); } requestAnimationFrame(loop); };
+      (window as any).__apply = applyLayers;
+      requestAnimationFrame(loop);
+      // rebuild on real size changes only (not the phone's address bar sliding in and out)
+      let rz = 0, lastW = stage.clientWidth, lastH = stage.clientHeight;
+      new ResizeObserver(() => {
+        clearTimeout(rz);
+        rz = window.setTimeout(() => {
+          const w = stage.clientWidth, h = stage.clientHeight;
+          if (Math.abs(w - lastW) < 2 && Math.abs(h - lastH) < 140) { setUnits(); return; }
+          lastW = w; lastH = h; measure(); world!.resize(info()); ScrollTrigger.refresh();
+        }, 180);
+      }).observe(scroller);
+      document.fonts.ready.then(() => { measure(); world!.resize(info()); });
+
+      // Opening: the period after the name takes off and loops round to the middle of the window (≤ 2.6 s, skippable).
+      intro = gsap.to(prog, { intro: 1, duration: reduce.matches ? 0.01 : 2.7, ease: 'none', delay: reduce.matches ? 0 : 0.45,
+        onStart: () => gsap.to(period, { opacity: 0.0, duration: 0.25, delay: 0.05 }) });
+      const skip = () => { if (intro && intro.progress() < 1) intro.progress(1); };
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(e => addEventListener(e, skip, { once: true, passive: true }));
+      camera();
+      (window as any).__intro = intro; (window as any).__world = world;
+    }
+
     function camera() {
       ScrollTrigger.getAll().forEach(t => t.kill());
       tl?.kill();
-      const R = reduce.matches; // reduced motion: cross-fades only, no camera moves
-      if (R) intro.progress(1);
+      const R = reduce.matches;
       tl = gsap.timeline({
-        scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: R ? true : 0.8,
+        scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: R ? true : 1.1,
           onUpdate: (self) => {
             const w = tl ? tl.labels.work / tl.duration() : 0.9;
             const was = mq.active;
-            mq.active = self.progress >= w - 0.04;
+            mq.active = self.progress >= w - 0.02;
             if (mq.active && !was) { mq.x = 0; mq.boost = 0; mq.wait = 1.4; renderMq(); }
             if (mq.active && was && !R) mq.boost = Math.min(160, mq.boost + Math.abs(self.getVelocity()) * 0.015);
           },
           snap: R ? { snapTo: 'labels', duration: 0.01 } : undefined },
         defaults: { ease: 'none' },
       });
-      // Beat 1 · the camera tilts up after the plane; the room slides away and the sky opens into depth
+      const W = (r: number) => words(r, true);
       tl.addLabel('hero', 0)
         .to('#hint', { autoAlpha: 0, duration: 0.2 }, 0.1)
-        .to('#copy', { autoAlpha: 0, y: R ? 0 : -40, duration: 0.6 }, 1)
-        .add(() => { startFollow(); }, 0.99)
-        .to(cam, { k: R ? 0 : 1, duration: 1.8, ease: 'sine.inOut', onUpdate: follow }, 1)
-        .to(state, { u: 2, scale: 0.42, duration: 1.8, ease: 'sine.inOut', onUpdate: () => { drawTrail(); follow(); } }, 1)
-        .to(sp, { a: R ? 0 : 1, duration: 0.7, ease: 'power1.in', onUpdate: drawSpace }, 2.0)
-        .to(sp, { z: R ? 0 : 1.4, duration: 2.6, ease: 'power1.inOut', onUpdate: drawSpace }, 1.9)
-      // Beat 2 · the plane flies out of the sky and down onto the globe, turning from side view to top view
-        .add(() => { legA = grabSide(); hand.leg = 0; }, 2.79)
-        .set(hand, { on: R ? 0 : 1, leg: 0, onComplete: drawHand }, 2.8)
-        .set('#plane, #trail', { autoAlpha: 0 }, 2.8)
-        .to('#route', { autoAlpha: 1, duration: 0.45 }, 2.8)
-        .fromTo(globe.state, { zoom: R ? 1.1 : 5, route: 0, plane: 0 }, { zoom: 1.1, duration: 1.1, ease: 'power2.out', onUpdate: drawGlobe }, 2.8)
-        .to('#scene, #fly', { autoAlpha: 0, duration: 0.3 }, 2.95)
-        .fromTo(hand, { t: 0 }, { t: 1, duration: 1.1, ease: 'none', onUpdate: drawHand }, 2.8)
-        .to(sp, { a: 0, duration: 0.6, onUpdate: drawSpace }, 3.3)
-        .set(globe.state, { plane: 1, onComplete: drawGlobe }, 3.9)
-        .set(hand, { on: 0, onComplete: drawHand }, 3.9)
-        .addLabel('route', 4)
-      // Beat 3 · the route lights up, Changzhou to Toronto
-        .to(globe.state, { route: 4, duration: 3, ease: 'sine.inOut', onUpdate: drawGlobe }, 4)
-      // Beat 4 · the words add up, then push into Toronto
-        .to('#eq', { autoAlpha: 1, duration: 0.3 }, 7.0)
-        .addLabel('sum', 7.3)
-      // Beat 5 · push into Toronto; the plane lifts off the globe towards the camera and lands in Highlights
-        .to(globe.state, { zoom: R ? 1.1 : 6, duration: 0.9, ease: 'power2.in', onUpdate: drawGlobe }, 7.6)
-        .to('#sum', { autoAlpha: 0, duration: 0.3 }, 7.7)
-        .set(globe.state, { plane: 0 }, 7.85)
-        .set(hand, { on: R ? 0 : 1, leg: 1, t: 0, onComplete: drawHand }, 7.85)
-        .to(hand, { t: 1, duration: 1.0, ease: 'none', onUpdate: drawHand }, 7.85)
-        .to(sp, { a: R ? 0 : 1, duration: 0.3, onUpdate: drawSpace }, 7.85)
-        .to(sp, { z: R ? 0 : 2.4, duration: 1.0, ease: 'power1.inOut', onUpdate: drawSpace }, 7.85)
-        .to('#route', { autoAlpha: 0, duration: 0.35 }, 8.25)
-        .fromTo('#work', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 }, 8.35)
-        .from('#track', { y: R ? 0 : 60, scale: R ? 1 : 0.94, duration: 0.5, ease: 'power2.out' }, 8.35)
-        .to(sp, { a: 0, duration: 0.3, onUpdate: drawSpace }, 8.55)
-        .fromTo(mq, { enter: 0 }, { enter: 1, duration: 0.02, onUpdate: renderMq }, 8.84)
-        .set(hand, { on: 0, onComplete: drawHand }, 8.86)
-        .addLabel('work', 8.9)
-        .to({}, { duration: 0.8 }, 8.9)
+        .add(() => { if (intro && intro.progress() < 1) intro.progress(1); }, 0.05)
+        .to('#copy', { autoAlpha: 0, y: R ? 0 : -30, duration: 0.55, ease: 'power1.in' }, 0.75)
+        // Beat 1 · the camera closes in on the plane; Ye's room and the window frame sweep past the lens
+        .to(prog, { hero: R ? 0 : 1, duration: 1.6 }, 0.6)
+        // Beat 2 · the plane climbs away, the camera chases it up through the motes and out over the Earth
+        .to(prog, { dive: 1, duration: R ? 0.2 : 2.1 }, 2.2)
+        .to('#route', { autoAlpha: 1, duration: 0.4 }, 3.7)
+        .addLabel('route', 4.3)
+        // Beat 3 · Changzhou to Toronto
+        .to(prog, { route: 4, duration: 3, ease: 'sine.inOut', onUpdate: () => W(prog.route) }, 4.3)
+        .to('#eq', { autoAlpha: 1, duration: 0.3 }, 7.25)
+        .addLabel('sum', 7.55)
+        // Beat 4 · up off the globe and into Highlights
+        .to('#sum', { autoAlpha: 0, duration: 0.3 }, 7.8)
+        .to(prog, { lift: 1, duration: R ? 0.2 : 1.3 }, 7.75)
+        .fromTo('#work', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 8.5)
+        .from('#track', { y: R ? 0 : 50, duration: 0.55, ease: 'power2.out' }, 8.5)
+        .fromTo(mq, { enter: 0 }, { enter: 1, duration: 0.02, onUpdate: renderMq }, 9.02)
+        .to(canvas, { autoAlpha: 0, duration: 0.02 }, 9.04)
+        .addLabel('work', 9.1)
+        .to({}, { duration: 0.8 }, 9.1)
         .to({}, { duration: 0.2 });
-      drawGlobe();
+      words(0, false);
+      (window as any).__tl = tl;
     }
     function jumpTo(label: string) {
       const st = tl?.scrollTrigger; if (!st) return;
-      if (intro.progress() < 1) intro.progress(1);
+      if (intro && intro.progress() < 1) intro.progress(1);
       scroller.scrollTo({ top: st.labelToScroll(label), behavior: reduce.matches ? 'auto' : 'smooth' });
     }
     document.querySelectorAll<HTMLAnchorElement>('[data-jump]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); jumpTo(a.dataset.jump!); }));
     document.querySelector('.skip')?.addEventListener('click', e => { e.preventDefault(); jumpTo('work'); });
-    if (location.hash === '#work') requestAnimationFrame(() => { intro.progress(1); const st = tl?.scrollTrigger; if (st) scroller.scrollTop = st.labelToScroll('work') + 4; });
-    const bob = gsap.to(plane, { yPercent: -18, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1, paused: true });
-    function afterIntro() { if (!reduce.matches) bob.play(); camera(); }
-    if (intro.progress() < 1) intro.eventCallback('onComplete', afterIntro); else afterIntro();
+    boot().then(() => {
+      if (location.hash === '#work') requestAnimationFrame(() => { if (intro) intro.progress(1); const st = tl?.scrollTrigger; if (st) scroller.scrollTop = st.labelToScroll('work') + 4; });
+    });
     reduce.addEventListener('change', camera);
+    (window as any).__prog = prog;
   </script>
 </body>
 </html>
