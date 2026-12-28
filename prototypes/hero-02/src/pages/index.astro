@@ -26,10 +26,10 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hero prototype 02 · Launch sooner. Land better.</title>
-  <meta name="description" content="Ye Zheng builds AI agents for go-to-market teams. Prototype of the home page opening scene." />
+  <title>Ye Zheng · Growth &amp; personalization · Hero prototype 02</title>
+  <meta name="description" content="Ye Zheng, growth and personalization at BMO in Toronto: go-to-market from test plan to launch. Prototype of the home page opening scene." />
   <meta name="robots" content="noindex" />
-  <meta name="claude:search" content="Scroll-driven prototype of a portfolio home page in a screen-print style. A woman works at a desk by a night window over the Toronto skyline; the period of the headline takes off as a paper plane, the camera pushes into the sky, a dot-matrix globe traces a route from Changzhou to Toronto, and the scroll ends on a row of project cards." />
+  <meta name="claude:search" content="Scroll-driven prototype of a portfolio home page in a screen-print style. A woman works at a desk by a night window over the Toronto skyline; the period after her name takes off as a paper plane, the camera pushes into the sky, a dot-matrix globe traces a route from Changzhou to Toronto, and the scroll ends on a row of project cards." />
   <meta name="theme-color" content="#1b2a8f" />
 </head>
 <body>
@@ -59,9 +59,10 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
         </div>
 
         <div class="copy" id="copy">
-          <p class="hi">Hi, I'm Ye Zheng.</p>
-          <h1>Launch sooner<span class="period" id="period">.</span> <br />Land better.</h1>
-          <p class="sub">AI agents for go-to-market teams, built on four years of experiments and performance marketing.</p>
+          <p class="hi">Hi, I'm</p>
+          <h1>Ye Zheng<span class="period" id="period">.</span></h1>
+          <p class="role">Growth &amp; personalization at BMO</p>
+          <p class="sub">Go-to-market, from test plan to launch. I find what moves customers, ship it, and build the tools that make teams faster.</p>
         </div>
 
         <div class="fly" id="fly">
@@ -149,7 +150,7 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     .layer { position: absolute; inset: 0; will-change: transform; }
     .layer img { width: 100%; height: 100%; display: block; }
     .rest, .far, .rest-m, .far-m { position: absolute; width: 1px; height: 1px; }
-    .rest-m { left: calc(84 * var(--vw)); top: calc(12.5 * var(--vh)); } .far-m { left: calc(130 * var(--vw)); top: calc(2 * var(--vh)); }
+    .rest-m { left: calc(86 * var(--vw)); top: calc(6.5 * var(--vh)); } .far-m { left: calc(130 * var(--vw)); top: calc(2 * var(--vh)); }
     .trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
     .trail path { fill: none; stroke: var(--cream); stroke-width: max(3px, 0.3cqw); stroke-linecap: round; stroke-dasharray: 0.01 max(10px, 1cqw); opacity: .8; filter: url(#print); }
     .plane { position: absolute; left: 0; top: 0; width: max(46px, 3.8cqw); height: auto; overflow: visible; transform-origin: 50% 50%; filter: url(#print) drop-shadow(0 0 0.6cqw rgba(240,167,111,.35)); opacity: 0; }
@@ -158,7 +159,10 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
 
     .copy { position: absolute; z-index: 5; pointer-events: none; }
     .copy p, .copy h1 { margin: 0; filter: url(#print); }
-    .hi { color: var(--orange); font-weight: 600; font-stretch: 100%; }
+    .hi { font-family: 'Anybody Variable', 'Helvetica Neue', Arial, sans-serif; }
+    .role, .sub { font-family: 'Hanken Grotesk Variable', 'Helvetica Neue', Arial, sans-serif; }
+    .hi { color: var(--cream); opacity: .92; font-weight: 600; font-stretch: 100%; }
+    .role { color: var(--cream); font-weight: 700; }
     h1 { font-weight: 820; font-stretch: 125%; letter-spacing: -0.025em; color: var(--cream); }
     .period { display: inline-block; }
     .sub { color: var(--cream); opacity: .9; font-weight: 400; font-stretch: 100%; }
@@ -167,17 +171,19 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     @media (min-aspect-ratio: 4/5) {
       .copy { left: 50%; top: 50%; width: max(calc(100 * var(--vw)), calc(100 * var(--vh) * 16 / 9)); aspect-ratio: 16/9; transform: translate(-50%, -50%); container-type: inline-size; }
       .copy > * { position: absolute; left: 40.6%; max-width: 46%; }
-      .hi { top: 6.1cqw; font-size: max(14px, 1.45cqw); }
-      h1 { top: 9.1cqw; font-size: 4.05cqw; line-height: 1; white-space: nowrap; }
-      .sub { top: 18.4cqw; font-size: max(14px, 1.3cqw); line-height: 1.5; }
+      .hi { top: 5.6cqw; font-size: max(16px, 2.1cqw); line-height: 1.1; }
+      h1 { top: 8.2cqw; font-size: 5.3cqw; line-height: 1; white-space: nowrap; }
+      .role { top: 15.4cqw; font-size: max(15px, 1.6cqw); line-height: 1.3; }
+      .sub { top: 18.1cqw; font-size: max(14px, 1.3cqw); line-height: 1.5; max-width: 38% !important; }
     }
     /* Portrait: copy stacks above the art, the scene shifts to keep Ye and the lamp in view. */
     @media (max-aspect-ratio: 4/5) {
       .scene, .fly { left: 62%; }
       .copy { left: calc(6 * var(--vw)); right: calc(6 * var(--vw)); top: calc(9 * var(--vh)); }
-      .hi { font-size: 15px; margin-bottom: 10px; }
-      h1 { font-size: calc(10.2 * var(--vw)); line-height: 1; }
-      .sub { font-size: 15px; line-height: 1.5; margin-top: 14px; max-width: 30ch; }
+      .hi { font-size: 20px; margin-bottom: 4px; }
+      h1 { font-size: calc(11.6 * var(--vw)); line-height: 1; white-space: nowrap; }
+      .role { font-size: 16px; margin-top: 18px; }
+      .sub { font-size: 15px; line-height: 1.5; margin-top: 6px; max-width: 34ch; }
       .copy::before { content: ''; position: absolute; inset: calc(-9 * var(--vh)) calc(-6 * var(--vw)) calc(-6 * var(--vh)); background: linear-gradient(#0b0f33 40%, transparent); z-index: -1; }
     }
 
