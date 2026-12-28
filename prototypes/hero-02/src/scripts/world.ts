@@ -134,6 +134,7 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
   let introScale: number[] = [];
   let restFrac = 0.9;
   const REST_D = 12.5;
+  const heroFly = new THREE.Vector3(1.0, 0.8, -0.9);
   const heroEnd = { pos: v3(), quat: new THREE.Quaternion(), camLocal: v3() };
 
   function screenToLocal(x: number, y: number, d: number, out = v3()) {
@@ -145,20 +146,29 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
 
   function buildIntro() {
     const s = S!;
-    const pts: [number, number, number][] = s.portrait
-      ? [[s.period.x, s.period.y, 13], [s.w * 0.84, s.h * 0.56, 16], [s.w * 0.84, s.h * 0.30, 21], [s.w * 0.66, s.h * 0.16, 21], [s.w * 0.50, s.h * 0.22, 16], [s.w * 0.50, s.h * 0.34, 13], [s.w * 0.60, s.h * 0.36, REST_D]]
-      : (() => {
-        const a = s.art;
-        const P = [[s.period.x, s.period.y, 13]] as [number, number, number][];
-        const add = (fx: number, fy: number, d: number) => { const q = a(fx, fy); P.push([q.x, q.y, d]); };
-        add(0.79, 0.20, 15); add(0.905, 0.30, 21); add(0.905, 0.50, 21); add(0.76, 0.665, 16); add(0.625, 0.675, 12.5); add(0.57, 0.63, 10.5);
-        const r = a(0.60, 0.565); P.push([r.x, r.y, REST_D]);
-        return P;
-      })();
+    // one continuous sweep: off the period, out to the right and round, settling in the middle of the window.
+    // Drawn as a single cubic on screen (no corners, no straight runs); the plane is farther away mid-arc.
+    const P0 = { x: s.period.x, y: s.period.y };
+    const P3 = s.portrait ? { x: s.w * 0.58, y: s.h * 0.34 } : s.art(0.60, 0.56);
+    const ux = s.portrait ? s.w : s.art(1, 0).x - s.art(0, 0).x, uy = s.portrait ? s.h : s.art(0, 1).y - s.art(0, 0).y;
+    const C1 = s.portrait ? { x: P0.x + 0.16 * ux, y: P0.y - 0.30 * uy } : { x: P0.x + 0.27 * ux, y: P0.y - 0.01 * uy };
+    const C2 = s.portrait ? { x: P3.x + 0.46 * ux, y: P3.y - 0.02 * uy } : { x: P3.x + 0.36 * ux, y: P3.y + 0.06 * uy };
+    const cub = (t: number, a: number, b: number, c: number, d: number) => { const m = 1 - t; return m * m * m * a + 3 * m * m * t * b + 3 * m * t * t * c + t * t * t * d; };
+    const SN = 14;
+    const pts: [number, number, number][] = [];
+    for (let i = 0; i <= SN; i++) {
+      const t = i / SN;
+      const d = THREE.MathUtils.lerp(13, REST_D, t) + (s.portrait ? 6 : 9) * Math.sin(Math.PI * t) ** 2;
+      pts.push([cub(t, P0.x, C1.x, C2.x, P3.x), cub(t, P0.y, C1.y, C2.y, P3.y), d]);
+    }
     const local = pts.map(([x, y, d]) => screenToLocal(x, y, d));
-    // a short tangent past the rest point so the plane arrives heading up and to the right
+    // a short run past the rest point along the arc's own heading on screen (same depth), so the plane arrives without a kink
     const last = local[local.length - 1];
-    local.push(last.clone().add(new THREE.Vector3(0.9, 0.48, -0.08)));
+    const tx = P3.x - C2.x, ty = P3.y - C2.y, tl = Math.hypot(tx, ty) || 1;
+    const ext = screenToLocal(P3.x + tx / tl * 60, P3.y + ty / tl * 60, REST_D);
+    const endDir = ext.clone().sub(last).normalize();
+    heroFly.set(endDir.x * 1.1, Math.max(0.1, endDir.y) + 0.45, -0.9).normalize().multiplyScalar(1.55);
+    local.push(ext);
     introCurve = new THREE.CatmullRomCurve3(local, false, 'centripetal', 0.5);
     introScale = [0.1, 1];
     // arc-length fraction where the curve passes the rest point
@@ -233,6 +243,8 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
     // where the heading points left: the plane faces left there, and yaws round (through a nose-on view) at each end
     k1 = 1; k2 = 0;
     for (let i = 0; i <= TH_N; i++) if (Math.cos(thTable[i]) < -0.05) { k1 = Math.min(k1, i / TH_N); k2 = Math.max(k2, i / TH_N); }
+    // still heading left when it arrives: stay facing left (no yaw back at the end)
+    if (k2 > 0.95) k2 = 2;
   }
   let k1 = 1, k2 = 0;
   const wrapPi = (x: number) => x - 2 * Math.PI * Math.round(x / (2 * Math.PI));
@@ -282,7 +294,7 @@ export async function createWorld(canvas: HTMLCanvasElement, landUrl: string, ci
     const restLocal = P.clone(), restQ = Q.clone();
     // the plane keeps flying up and to the right while the camera catches up
     const hk = easeInOut(hero);
-    const fly = new THREE.Vector3(1.0, 0.8, -0.9).multiplyScalar(3.6 * hk);
+    const fly = heroFly.clone().multiplyScalar(3.6 * hk);
     const planeLocal = restLocal.clone().add(fly);
     // bank into a gentle right turn towards the city as we close in
     const heroQ = restQ.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.08 * hk, -0.35 * hk, -0.22 * Math.sin(Math.PI * hero))));
