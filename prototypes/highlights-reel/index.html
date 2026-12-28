@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Highlights · Reel</title>
-<meta name="claude:search" content="Concept for a portfolio Highlights section: one project at a time on a curved reel, neighbours bending away on both sides. Each project has a three-second looping animation of how its stack fits together; a small plane flies across when you switch.">
+<meta name="claude:search" content="Concept for a portfolio Highlights section: one project at a time on a curved reel, neighbours bending away on both sides. Each project has a seven-second looping animation of how its stack fits together; a small plane flies across when you switch.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +30,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 .stage.drag{cursor:grabbing}
 .ring{position:absolute;left:50%;top:var(--cy)}
 .panel{position:absolute;left:0;top:0;width:var(--W);height:calc(var(--W) * .625);margin-left:calc(var(--W) / -2);margin-top:calc(var(--W) * -.3125);backface-visibility:hidden;overflow:hidden;border-radius:12px;box-shadow:0 40px 80px -20px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08);outline:none}
-.prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(239,233,220,.55);transform-origin:left;animation:prog 3s linear infinite}
+.prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(239,233,220,.55);transform-origin:left;animation:prog 7s linear infinite}
 .s2 .prog{background:rgba(11,15,51,.4)}
 @keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .paused .prog{animation-play-state:paused;opacity:0}
@@ -64,23 +64,25 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 .scene .chip{padding:.7cqw 1.3cqw;border-radius:99px;font-weight:800;font-size:1.8cqw;white-space:nowrap}
 .scene .line{left:3cqw;right:3cqw;display:flex;align-items:center;gap:1.4cqw;font-weight:700;font-size:1.9cqw;position:absolute}
 .scene .line i{position:static;font-style:normal;width:3.2cqw;height:3.2cqw;border-radius:50%;display:grid;place-items:center;font-size:1.9cqw;font-weight:900}
-.ap{opacity:0;animation:var(--a) 3s linear infinite both}
+.ap{opacity:0;animation:var(--a) 7s linear infinite both}
 .flow{animation:flow .6s linear infinite}
 @keyframes flow{to{background-position:6cqw 0}}
-.spin{animation:spin 3s linear infinite}
+.spin{animation:spin 7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .paused .ap,.paused .flow,.paused .spin,.paused .bar,.paused .mv{animation-play-state:paused}
-.bar{bottom:0;width:2.2cqw;background:currentColor;transform-origin:bottom;animation:bar 3s ease-in-out infinite}
+.bar{bottom:0;width:2.2cqw;background:currentColor;transform-origin:bottom;animation:bar 7s ease-in-out infinite}
 @keyframes bar{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
 
 /* scene 1 */
 .s1{background:var(--cobalt);color:var(--cream)}
-.s1 .tile{left:5cqw;top:36cqh;width:20cqw;height:30cqh;background:var(--cream);color:var(--ink);border-radius:1cqw;padding:2cqw}
-.s1 .tile b{position:static;display:block;font-size:2.1cqw}
+.s1 .tile{left:5cqw;top:32cqh;width:20.5cqw;height:31cqh;overflow:hidden;background:var(--cream);color:var(--ink);border-radius:1cqw;padding:2cqw}
+.s1 .tile b{position:static;display:block;font-size:1.9cqw;line-height:1.2}
 .s1 .tile u{position:static;display:block;height:1.2cqw;margin-top:1.4cqw;background:rgba(11,15,51,.18);text-decoration:none;border-radius:2px}
 .s1 .ghost{background:none;border:.3cqw dashed rgba(239,233,220,.4);opacity:1!important}
-.s1 .mv{animation:t1 3s cubic-bezier(.6,0,.3,1) infinite both}
-@keyframes t1{0%{transform:translateX(-6cqw);opacity:0}8%{transform:none;opacity:1}24%{transform:none;opacity:1}36%{transform:translateX(24cqw) scale(.35);opacity:0}100%{opacity:0}}
+.s1 .scan{left:0;right:0;top:0;height:.5cqw;background:var(--orange);box-shadow:0 0 2cqw var(--orange);animation:scan 7s ease-in-out infinite both}
+@keyframes scan{0%,6%{opacity:0;transform:translateY(0)}10%{opacity:1}32%{opacity:1;transform:translateY(28cqh)}36%,100%{opacity:0;transform:translateY(28cqh)}}
+.s1 .w1{left:25.5cqw;top:47cqh;width:11.5cqw}
+.paused .scan{animation-play-state:paused}
 .s1 .agent{left:39cqw;top:29cqh;width:22cqw;height:22cqw;border-radius:50%;background:var(--orange);color:var(--ink)}
 .s1 .agent .ringd{inset:-2cqw;border:.5cqw dashed var(--cream);border-radius:50%;opacity:.7}
 .s1 .src{top:9cqh;left:38cqw;display:flex;gap:1cqw;position:absolute}
@@ -92,7 +94,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 .s1 .time{left:5cqw;bottom:6cqh;display:flex;gap:1.6cqw;align-items:baseline;font-weight:900}
 .s1 .time b{position:relative;font-family:'Anybody',Arial,sans-serif;font-stretch:125%;font-size:4.2cqw}
 .s1 .time .old{opacity:.6}
-.s1 .strike{left:-2%;top:52%;width:104%;height:.5cqw;background:var(--red);transform-origin:left;animation:strike 3s linear infinite both}
+.s1 .strike{left:-2%;top:52%;width:104%;height:.5cqw;background:var(--red);transform-origin:left;animation:strike 7s linear infinite both}
 @keyframes strike{0%,62%{transform:scaleX(0)}70%,94%{transform:scaleX(1)}100%{transform:scaleX(0)}}
 
 /* scene 2 */
@@ -128,7 +130,7 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
 .s3 .w4{left:56cqw;top:47cqh;width:8cqw}
 
 @media (prefers-reduced-motion:reduce){.ap{animation:none;opacity:1}.mv,.flow,.spin,.bar,.strike{animation:none}.s1 .ghost{background:none;border:.3cqw dashed rgba(239,233,220,.4);opacity:1!important}
-.s1 .mv{opacity:0}}
+}
 @media (max-width:760px){.pill.count{min-width:0}.info p{font-size:15px}.brand{display:none}}
 </style>
 </head>
@@ -151,8 +153,8 @@ button.pill:focus-visible,.cta:focus-visible{outline:2px solid var(--orange);out
         <div class="lbl">Personalization campaign review</div>
         <div class="src"><span class="chip ap" style="--a:ap10">Review playbook</span><span class="chip ap" style="--a:ap14">Past reviews</span></div>
         <div class="drop flow"></div>
-        <div class="tile ghost" style="transform:translate(1.6cqw,-3cqh)"></div><div class="tile ghost" style="transform:translate(.8cqw,-1.5cqh)"></div><div class="tile mv"><b>Campaign</b><u></u><u style="width:70%"></u><u style="width:85%"></u><u style="width:50%"></u></div>
-        <div class="box agent"><div class="ringd spin"></div><span class="t" style="position:static">Copilot<br>agent</span></div>
+        <div class="tile ghost" style="transform:translate(1.6cqw,-3cqh)"></div><div class="tile ghost" style="transform:translate(.8cqw,-1.5cqh)"></div><div class="tile"><span class="scan"></span><b>Personalization campaign</b><u></u><u style="width:70%"></u><u style="width:85%"></u><u style="width:50%"></u></div>
+        <div class="wire w1 flow"></div><div class="box agent"><div class="ringd spin"></div><span class="t" style="position:static">Copilot<br>agent</span></div>
         <div class="wire w2"></div>
         <div class="sheet"><h4>Standard review</h4>
           <div class="line ap" style="--a:ap40;top:22%"><i style="background:var(--cobalt);color:var(--cream)">✓</i>Audience &amp; targeting</div>
