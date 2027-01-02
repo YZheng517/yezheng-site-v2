@@ -2,6 +2,10 @@
   // Static assets only for now; a Worker entry is added when Variants go live (docs/adr/0004).
   "name": "yezhengmarketing",
   "compatibility_date": "2026-12-01",
+  // Serve the preview at <name>.<subdomain>.workers.dev until the real domain is attached.
+  "workers_dev": true,
+  // Each branch and pull request gets its own preview URL.
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
