@@ -60,30 +60,6 @@ export function createReel(root: HTMLElement, base: string) {
   const stars = (n, a) => Array.from({ length: n }, () => `${Math.round(rnd() * 2000)}px ${Math.round(rnd() * 1200)}px 0 rgba(239,233,220,${(a * (0.4 + rnd() * 0.6)).toFixed(2)})`).join(',');
   q('rst1').style.boxShadow = stars(140, .55); q('rst2').style.boxShadow = stars(26, .8);
 
-  // cursor follower: a soft disc that trails the pointer over the reel
-  const cursorEl = q('rcursor'), cursorTxt = q('rcursorTxt');
-  let cx = 0, cy2 = 0, tcx = 0, tcy = 0;
-  addEventListener('pointermove', e => {
-    tcx = e.clientX; tcy = e.clientY;
-    if (!active) { cursorEl.classList.remove('on'); return; }
-    const el = document.elementFromPoint(e.clientX, e.clientY);
-    const panel = el && el.closest && el.closest('.panel');
-    // the disc says what a click does: open the front card, or bring a side card forward
-    let label = '', side = false;
-    if (panel && !drag) {
-      const i = panels.indexOf(panel), d = mod(i - cur + N / 2, N) - N / 2;
-      if (Math.abs(d) > 0.5) { label = d > 0 ? 'Next' : 'Prev'; side = true; }
-      else label = items[mod(Math.round(cur), N)].href ? 'Open' : 'Details';
-    } else if (drag) label = 'Drag';
-    const over = !!label;
-    if (label && cursorTxt.textContent !== label) cursorTxt.textContent = label;
-    cursorEl.classList.toggle('side', side);
-    cursorEl.classList.toggle('on', fine && over && !reduceMq.matches);
-  });
-  document.addEventListener('pointerleave', () => cursorEl.classList.remove('on'));
-  addEventListener('pointerdown', () => cursorEl.classList.add('down'));
-  addEventListener('pointerup', () => cursorEl.classList.remove('down'));
-
   const easeIO = k => k < .5 ? 4 * k ** 3 : 1 - Math.pow(-2 * k + 2, 3) / 2; // easeInOutCubic: no snap in the middle
   const easeOut = k => 1 - Math.pow(1 - k, 4);
   const PW = 64, PH = 32, FLY = 1500;
@@ -99,6 +75,7 @@ export function createReel(root: HTMLElement, base: string) {
       el.style.opacity = Math.abs(d) > 1.25 ? '0' : String(1 - Math.max(0, Math.abs(d) - 0.6) * 0.6);
       el.style.filter = `brightness(${1 - a * 0.62}) saturate(${1 - a * 0.45})`;
       el.style.zIndex = String(10 - Math.round(Math.abs(d) * 3));
+      el.classList.toggle('side', Math.abs(d) > 0.5);
       // the card's shadow and the light on it follow its angle; side cards show a little more of the scene behind the frame
       const sd = Math.max(-1.2, Math.min(1.2, d));
       el.style.boxShadow = `${(14 - sd * 18).toFixed(1)}px ${(16 - a * 4).toFixed(1)}px 0 rgba(3,5,22,${(0.55 - a * 0.15).toFixed(2)}), 0 ${(40 - a * 12).toFixed(0)}px 80px -20px rgba(0,0,0,${(0.55 - a * 0.2).toFixed(2)})`;
@@ -111,8 +88,6 @@ export function createReel(root: HTMLElement, base: string) {
     if (active) {
     q('rst1').style.transform = `translate(${-(t * 2.2) % 2000}px,0)`;
     q('rst2').style.transform = `translate(${-(t * 4) % 2000}px,0)`;
-    cx += (tcx - cx) * 0.16; cy2 += (tcy - cy2) * 0.16;
-    cursorEl.style.left = cx + 'px'; cursorEl.style.top = cy2 + 'px';
     }
     const y0 = parkY(), L = -W / 2 + 8, Rr = W / 2 - PW - 8;
     let x, y = y0, face = park;
@@ -205,7 +180,8 @@ export function createReel(root: HTMLElement, base: string) {
     else (info.querySelector('.more') as HTMLButtonElement | null)?.click();
   };
   addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
-  panels.forEach((el, i) => el.addEventListener('focus', () => { const d = Math.round(mod(i - cur + N / 2, N) - N / 2); if (d) go(d); }));
+  // keyboard focus brings a side card forward; a mouse press is handled on release, so it must not count twice
+  panels.forEach((el, i) => el.addEventListener('focus', () => { if (!el.matches(':focus-visible')) return; const d = Math.round(mod(i - cur + N / 2, N) - N / 2); if (d) go(d); }));
 
   function frame(now) {
     if (tween && !drag) { const k = Math.min(1, (now - tween.t0) / tween.dur); cur = tween.from + (tween.to - tween.from) * (tween.ease === 'out' ? easeOut(k) : easeIO(k)); if (k >= 1) tween = null; }
@@ -217,7 +193,7 @@ export function createReel(root: HTMLElement, base: string) {
   size(); setInfo(); place(performance.now()); requestAnimationFrame(frame);
 
   return {
-    setActive(a: boolean) { active = a; if (!a) cursorEl.classList.remove('on'); },
+    setActive(a: boolean) { active = a; },
     setEnter(e: number) { enter = e; place(performance.now()); },
     setPlaneSheet(src: string) {
       plane.style.backgroundImage = `url(${src})`; plane.style.backgroundSize = `${(2 * K + 1) * PW}px ${2 * PH}px`; sheetReady = true;
