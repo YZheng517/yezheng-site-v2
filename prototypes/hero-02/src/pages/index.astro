@@ -106,60 +106,71 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
     <!-- 01 · campaign review agent -->
     <article class="panel" tabindex="0" aria-label="Animation: a personalization campaign goes into a Copilot agent and comes out as a standard review">
       <div class="scene s1">
-        <div class="lbl">Personalization campaign review</div>
-        <div class="src"><span class="chip ap" style="--a:ap10">Review playbook</span><span class="chip ap" style="--a:ap14">Past reviews</span></div>
-        <div class="drop flow"></div>
-        <div class="tile ghost" style="transform:translate(1.6cqw,-3cqh)"></div><div class="tile ghost" style="transform:translate(.8cqw,-1.5cqh)"></div><div class="tile"><span class="scan"></span><b>Personalization campaign</b><u></u><u style="width:70%"></u><u style="width:85%"></u><u style="width:50%"></u></div>
-        <div class="wire w1 flow"></div><div class="box agent"><div class="ringd spin"></div><span class="t" style="position:static">Copilot<br>agent</span></div>
-        <div class="wire w2"></div>
-        <div class="sheet"><h4>Standard review</h4>
-          <div class="line ap" style="--a:ap40;top:22%"><i style="background:var(--cobalt);color:var(--cream)">✓</i>Audience &amp; targeting</div>
-          <div class="line ap" style="--a:ap48;top:36%"><i style="background:var(--cobalt);color:var(--cream)">✓</i>Offer &amp; copy</div>
-          <div class="line ap" style="--a:ap56;top:50%"><i style="background:var(--red);color:var(--cream)">!</i>Test setup</div>
-          <div class="line ap" style="--a:ap64;top:64%"><i style="background:var(--cobalt);color:var(--cream)">✓</i>Success metric</div>
-          <div class="chip ap" style="--a:ap74;left:3cqw;bottom:3cqw;background:var(--ink);color:var(--cream)">Sent to product owner</div>
+        <div class="hd"><span class="lbl">Campaign review agent</span><span class="tag ap" style="--a:ap05">BMO</span></div>
+        <div class="flow-row">
+          <div class="node paper doc"><span class="scan"></span><b class="nt" style="font-size:2.1cqw">Personalization campaign</b><u></u><u style="width:72%"></u><u style="width:86%"></u><u style="width:54%"></u></div>
+          <div class="wire flow"></div>
+          <div class="mid"><div class="srcs"><span class="chip soft ap" style="--a:ap10">Review playbook</span><span class="chip soft ap" style="--a:ap14">Past reviews</span></div>
+            <div class="agent"><div class="ringd spin"></div>Copilot<br>agent</div></div>
+          <div class="wire flow"></div>
+          <div class="node paper review"><b class="nt">Standard review</b>
+            <div class="list">
+              <div class="li ap" style="--a:ap40"><i>✓</i>Audience &amp; targeting</div>
+              <div class="li ap" style="--a:ap48"><i>✓</i>Offer &amp; copy</div>
+              <div class="li ap" style="--a:ap56"><i class="warn">!</i>Test setup</div>
+              <div class="li ap" style="--a:ap64"><i>✓</i>Success metric</div>
+            </div>
+            <span class="chip ink ap" style="--a:ap74">Sent to product owner</span></div>
         </div>
-        <div class="time"><b class="old">30 min<span class="strike"></span></b><b class="ap" style="--a:ap70">5–10 min</b></div>
+        <div class="ft"><b class="big old">30 min<span class="strike"></span></b><b class="big ap" style="--a:ap70">5–10 min</b><span class="cap ap" style="--a:ap70">per review</span></div>
       <div class="prog"></div></div>
     </article>
 
     <!-- 02 · Google Ads MCP + Claude agent -->
     <article class="panel" tabindex="0" aria-label="Animation: Google Ads data flows through an MCP server into a Claude agent with business-goal and rule skills, which writes a recurring review">
       <div class="scene s2">
-        <div class="lbl">Recurring Google Ads review</div>
-        <div class="chip cal ap" style="--a:ap05">↻ Runs every week</div>
-        <div class="box ads"><span class="t" style="position:static;margin-top:-10cqh">Google Ads</span>
-          <div class="bars"><span class="bar" style="left:0;height:60%"></span><span class="bar" style="left:30%;height:90%;animation-delay:-.6s"></span><span class="bar" style="left:60%;height:75%;animation-delay:-1.2s"></span><span class="bar" style="left:88%;height:100%;animation-delay:-1.8s"></span></div></div>
-        <div class="wire wa flow"></div>
-        <div class="box mcp"><span class="t" style="position:static">MCP<br>server</span><span class="s">built by me</span></div>
-        <div class="wire wb flow"></div>
-        <div class="box claude"><span class="t" style="position:static">Claude<br>agent</span>
-          <span class="chip ap" style="--a:ap28">Skill · Business goals</span>
-          <span class="chip ap" style="--a:ap36">Skill · Client rules</span></div>
-        <div class="wire wc flow"></div>
-        <div class="out"><h4>This week</h4>
-          <div class="line ap" style="--a:ap48;top:22%"><i>1</i>Add negative keywords</div>
-          <div class="line ap" style="--a:ap56;top:37%"><i>2</i>Fix ad-asset errors</div>
-          <div class="line ap" style="--a:ap64;top:52%"><i>3</i>Expand keywords</div>
-          <div class="chip ap" style="--a:ap72;left:2cqw;bottom:3cqw;background:var(--ink);color:var(--cream)">Matches goals ✓</div>
+        <div class="hd"><span class="lbl">Google Ads review agent</span><span class="tag ap" style="--a:ap05">↻ Runs every week</span></div>
+        <div class="flow-row">
+          <div class="node paper ads"><b class="nt">Google Ads</b><div class="bars"><span class="bar" style="height:60%"></span><span class="bar" style="height:90%;animation-delay:-.6s"></span><span class="bar" style="height:75%;animation-delay:-1.2s"></span><span class="bar" style="height:100%;animation-delay:-1.8s"></span></div></div>
+          <div class="wire flow"></div>
+          <div class="node dark mcp"><b class="nt">MCP<br>server</b><span class="ns">built by me</span></div>
+          <div class="wire flow"></div>
+          <div class="node blue claude"><b class="nt">Claude agent</b>
+            <span class="chip cream ap" style="--a:ap28">Skill · Business goals</span>
+            <span class="chip cream ap" style="--a:ap36">Skill · Client rules</span></div>
+          <div class="wire flow"></div>
+          <div class="node paper week"><b class="nt">This week</b>
+            <div class="list">
+              <div class="li ap" style="--a:ap48"><i>1</i>Add negative keywords</div>
+              <div class="li ap" style="--a:ap56"><i>2</i>Fix ad-asset errors</div>
+              <div class="li ap" style="--a:ap64"><i>3</i>Expand keywords</div>
+            </div>
+            <span class="chip ink ap" style="--a:ap72">Matches goals ✓</span></div>
         </div>
-        <div class="big ap" style="--a:ap78">≈ 20 min / account</div>
+        <div class="ft"><b class="big ap" style="--a:ap78">≈ 20 min</b><span class="cap ap" style="--a:ap78">per account</span></div>
       <div class="prog"></div></div>
     </article>
 
-    <!-- 03 · hackathon client-facing agent -->
-    <article class="panel" tabindex="0" aria-label="Animation: a customer asks a client-facing agent for help, it combines bank data and sets up a financial rule">
+    <!-- 03 · hackathon customer-facing agent -->
+    <article class="panel" tabindex="0" aria-label="Animation: a customer asks a customer-facing agent for help; it combines account data and product rules and sets up a money rule">
       <div class="scene s3">
-        <div class="phone">
-          <div class="bub me ap" style="--a:ap08">Help me save more each month.</div>
-          <div class="dots ap" style="--a:apdots"><b></b><b></b><b></b></div>
-          <div class="bub ai ap" style="--a:ap46">Based on your accounts, here's a rule you can turn on.</div>
+        <div class="hd"><span class="lbl">Money rules agent</span><span class="tag ap" style="--a:ap05">Hackathon</span></div>
+        <div class="flow-row">
+          <div class="node dark phone">
+            <div class="bub me ap" style="--a:ap08">Help me save more each month.</div>
+            <div class="typing ap" style="--a:apdots"><b></b><b></b><b></b></div>
+            <div class="bub ai ap" style="--a:ap46">Based on your accounts, here's a rule you can turn on.</div>
+          </div>
+          <div class="wire flow"></div>
+          <div class="node blue agentbox"><b class="nt">Agent</b>
+            <span class="chip cream ap" style="--a:ap22">Account data</span>
+            <span class="chip cream ap" style="--a:ap28">Product rules</span>
+            <span class="chip cream ap" style="--a:ap34">Customer goal</span></div>
+          <div class="wire flow"></div>
+          <div class="node paper rule ap" style="--a:ap56"><small>New rule</small><p>When pay lands, move 10% to savings.</p>
+            <div class="switch">Turn on<span class="toggle"></span></div></div>
         </div>
-        <div class="wire w3 flow"></div>
-        <div class="data"><span class="chip ap" style="--a:ap22">Account data</span><span class="chip ap" style="--a:ap28">Product rules</span><span class="chip ap" style="--a:ap34">Client goal</span></div>
-        <div class="wire w4 flow"></div>
-        <div class="rule ap" style="--a:ap56"><small>New rule</small><p>When pay lands, move 10% to savings.</p><span class="chip on ap" style="--a:ap72">● Active</span></div>
-        <div class="lbl" style="left:auto;right:4cqw">Hackathon · 2nd place</div>
+        <div class="ft"><b class="big ap" style="--a:ap72">2nd place</b><span class="cap ap" style="--a:ap72">of the hackathon</span></div>
       <div class="prog"></div></div>
     </article>
               <div class="trail" id="rtrail"></div>
