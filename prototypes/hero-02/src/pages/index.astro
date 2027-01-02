@@ -86,15 +86,21 @@ const mullion = '81.6% 0%, 84.5% 0%, 94.8% 100%, 91.8% 100%';
         </div>
 
         <section class="work" id="work" aria-labelledby="work-title">
-          <h2 id="work-title" class="vh">Highlights</h2>
+
           <div class="rbg" aria-hidden="true"></div>
           <div class="rstars" id="rst1" aria-hidden="true"></div><div class="rstars b" id="rst2" aria-hidden="true"></div>
           <div class="cursor" id="rcursor" aria-hidden="true"><span id="rcursorTxt">Drag</span></div>
-          <nav class="top" aria-label="Highlights">
-            <button class="pill" id="rpv" type="button" aria-label="Previous highlight">‹</button>
-            <div class="pill count" id="rcount" aria-live="polite">Highlights · 01 of 03</div>
-            <button class="pill" id="rnx" type="button" aria-label="Next highlight">›</button>
-          </nav>
+          <header class="rhead" id="rhead">
+            <div>
+              <p class="rkick">Selected work</p>
+              <h2 id="work-title" class="rtitle">Highlights</h2>
+            </div>
+            <div class="rctl" role="group" aria-label="Browse highlights">
+              <span class="rcount" id="rcount" aria-live="polite">01 / 03</span>
+              <button class="rbtn" id="rpv" type="button" aria-label="Previous highlight">←</button>
+              <button class="rbtn" id="rnx" type="button" aria-label="Next highlight">→</button>
+            </div>
+          </header>
           <div class="rstage" id="rstage">
             <div class="ring" id="ring">
 

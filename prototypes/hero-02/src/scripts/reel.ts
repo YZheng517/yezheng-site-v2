@@ -34,20 +34,24 @@ export function createReel(root: HTMLElement, base: string) {
   let W = 600, R = 1200, P = 870, TH = 0.5, cy = 300;
   let active = false, enter = 0;
 
+  // Layout: section header on top, the reel in the middle third, the caption below, room around all three.
   function size() {
     const vw = root.clientWidth || innerWidth, vh = root.clientHeight || innerHeight, narrow = vw < 760;
-    const infoH = narrow ? 270 : 260;
-    W = Math.max(200, Math.min(vw * (narrow ? 0.84 : 0.62), 1000, (vh - infoH - 90) / 0.625));
-    R = W * 2; P = W * 1.45; TH = (W * 1.035) / R;
-    // centre the cards plus captions in the section (tall phones otherwise leave half the screen empty)
-    const block = W * 0.625 + (narrow ? 40 : 46) + (narrow ? 200 : 190);
-    const top = Math.max(74 + (narrow ? 10 : 18), (vh - block) / 2 + 20);
-    cy = top + W * 0.3125;
+    const head = q('rhead');
+    const headBottom = head ? head.offsetTop + head.offsetHeight : (narrow ? 130 : 170);
+    const capH = narrow ? 200 : 190;               // caption block under the card
+    const cardH = narrow ? Math.min(vw * 0.82 * 0.625, vh * 0.3) : Math.min(vh * 0.34, vw * 0.4 * 0.625);
+    W = Math.max(200, cardH / 0.625);
+    // a gentler curve than before: side cards recede and only show their inner edge
+    R = W * 2.6; P = W * 2.1; TH = (W * 1.32) / R;
+    const free = vh - headBottom - capH - (narrow ? 24 : 40);
+    const gapTop = Math.max(narrow ? 44 : 56, (free - W * 0.625) / 2 + (narrow ? 10 : 16));
+    cy = headBottom + gapTop + W * 0.3125;
     stage.style.height = (cy + W * 0.4) + 'px';
     root.style.setProperty('--W', W + 'px');
     root.style.setProperty('--P', P + 'px');
     root.style.setProperty('--cy', cy + 'px');
-    root.style.setProperty('--it', (cy + W * 0.3125 + (narrow ? 40 : 46)) + 'px');
+    root.style.setProperty('--it', (cy + W * 0.3125 + (narrow ? 40 : 52)) + 'px');
     shown = -1;
   }
   let cur = 0, target = 0, shown = -1, flight = null, everFlew = false, tween = null;
@@ -64,10 +68,15 @@ export function createReel(root: HTMLElement, base: string) {
     if (!active) { cursorEl.classList.remove('on'); return; }
     const el = document.elementFromPoint(e.clientX, e.clientY);
     const panel = el && el.closest && el.closest('.panel');
-    const over = !!(el && el.closest && el.closest('.rstage'));
-    let label = 'Drag', side = false;
-    if (panel) { const i = panels.indexOf(panel), d = mod(i - cur + N / 2, N) - N / 2; if (Math.abs(d) > 0.5) { label = d > 0 ? 'Next' : 'Prev'; side = true; } }
-    if (cursorTxt.textContent !== label) cursorTxt.textContent = label;
+    // the disc says what a click does: open the front card, or bring a side card forward
+    let label = '', side = false;
+    if (panel && !drag) {
+      const i = panels.indexOf(panel), d = mod(i - cur + N / 2, N) - N / 2;
+      if (Math.abs(d) > 0.5) { label = d > 0 ? 'Next' : 'Prev'; side = true; }
+      else label = items[mod(Math.round(cur), N)].href ? 'Open' : 'Details';
+    } else if (drag) label = 'Drag';
+    const over = !!label;
+    if (label && cursorTxt.textContent !== label) cursorTxt.textContent = label;
     cursorEl.classList.toggle('side', side);
     cursorEl.classList.toggle('on', fine && over && !reduceMq.matches);
   });
@@ -86,9 +95,9 @@ export function createReel(root: HTMLElement, base: string) {
     panels.forEach((el, i) => {
       const d = mod(i - cur + N / 2, N) - N / 2;
       const a = Math.min(1, Math.abs(d));
-      el.style.transform = `perspective(${P}px) translateZ(${R}px) rotateY(${-d * TH}rad) translateZ(${-R}px) scale(${1 - a * 0.04})`;
+      el.style.transform = `perspective(${P}px) translateZ(${R}px) rotateY(${-d * TH}rad) translateZ(${-R}px) scale(${1 - a * 0.16})`;
       el.style.opacity = Math.abs(d) > 1.25 ? '0' : String(1 - Math.max(0, Math.abs(d) - 0.6) * 0.6);
-      el.style.filter = `brightness(${1 - a * 0.55}) saturate(${1 - a * 0.35})`;
+      el.style.filter = `brightness(${1 - a * 0.62}) saturate(${1 - a * 0.45})`;
       el.style.zIndex = String(10 - Math.round(Math.abs(d) * 3));
       // the card's shadow and the light on it follow its angle; side cards show a little more of the scene behind the frame
       const sd = Math.max(-1.2, Math.min(1.2, d));
@@ -143,7 +152,7 @@ export function createReel(root: HTMLElement, base: string) {
   function setInfo() {
     const i = mod(Math.round(cur), N);
     if (i === shown) return; shown = i; const it = items[i];
-    count.textContent = root.clientWidth < 760 ? `0${i + 1} / 0${N}` : `Highlights · 0${i + 1} of 0${N}`;
+    count.textContent = `0${i + 1} / 0${N}`;
     root.querySelectorAll('#rdots button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', String(k === i)); });
     const words = it.title.split(' ').map((w, n) => `<span class="rw" style="animation-delay:${120 + n * 55}ms">${w}</span>`).join(' ');
     const fd = d => reduceMq.matches ? '' : ` style="animation-delay:${d}ms"`;
@@ -189,7 +198,11 @@ export function createReel(root: HTMLElement, base: string) {
     }
     const el = e.target.closest && e.target.closest('.panel'); if (!el) return;
     const i = panels.indexOf(el), d = mod(i - cur + N / 2, N) - N / 2;
-    if (Math.abs(d) > 0.5) go(Math.sign(d));
+    if (Math.abs(d) > 0.5) { go(Math.sign(d)); return; }
+    // a click on the front card opens its case study, or the details when there is none yet
+    const it = items[mod(Math.round(cur), N)];
+    if (it.href) location.href = it.href;
+    else (info.querySelector('.more') as HTMLButtonElement | null)?.click();
   };
   addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
   panels.forEach((el, i) => el.addEventListener('focus', () => { const d = Math.round(mod(i - cur + N / 2, N) - N / 2); if (d) go(d); }));
